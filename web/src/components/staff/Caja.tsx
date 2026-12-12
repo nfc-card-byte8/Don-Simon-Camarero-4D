@@ -8,24 +8,11 @@ import type { Order, Settings } from "@/lib/types";
 import { ErrorBox, Modal, PageHeader, Spinner, StatusChip, Toggle } from "@/components/ui";
 import { isManager, useStaff } from "./StaffShell";
 import { usePrinter } from "./Ticket";
+import { audioUnlocked, onAudioState, paidChime, softChime, unlockAudio } from "@/lib/sound";
+import { IS_DEMO } from "@/lib/config";
+import { DemoSimulator } from "./DemoSimulator";
 
 const madridDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(iso));
-
-function beep() {
-  try {
-    const ctx = new AudioContext();
-    [0, 0.18].forEach((t, i) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.frequency.value = i ? 1046 : 784;
-      g.gain.setValueAtTime(0.25, ctx.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.16);
-      o.connect(g).connect(ctx.destination);
-      o.start(ctx.currentTime + t);
-      o.stop(ctx.currentTime + t + 0.17);
-    });
-  } catch {}
-}
 
 function usePref(key: string, initial: boolean) {
   const [v, setV] = useState(initial);
@@ -107,7 +94,7 @@ export default function Caja() {
       const isNewCash = e.type === "INSERT" && e.payment_method === "cash";
       const isPaidCard = e.type === "UPDATE" && e.status === "confirmed" && e.payment_method === "card";
       if (isNewCash || isPaidCard) {
-        if (soundRef.current) beep();
+        if (soundRef.current && isPaidCard) paidChime(); // el efectivo suena en bucle (ver abajo)
         setFlash((f) => new Set(f).add(e.id));
         setTimeout(() => setFlash((f) => { const n = new Set(f); n.delete(e.id); return n; }), 8000);
       }
@@ -133,6 +120,33 @@ export default function Caja() {
   useEffect(() => {
     document.title = pendingCash.length ? `(${pendingCash.length}) Caja · Don Simón` : "Caja · Don Simón";
   }, [pendingCash.length]);
+
+  // Aviso de efectivo: campanita suave cada pocos segundos mientras haya
+  // algún pedido en efectivo sin cobrar. Para sola al confirmar el cobro.
+  const [audioOk, setAudioOk] = useState(true);
+  useEffect(() => {
+    const update = () => setAudioOk(audioUnlocked());
+    const unlock = () => {
+      unlockAudio();
+      setTimeout(update, 50);
+    };
+    update();
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    const off = onAudioState(update);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+      off();
+    };
+  }, []);
+  const ringing = sound && pendingCash.length > 0;
+  useEffect(() => {
+    if (!ringing || !audioOk) return;
+    softChime();
+    const id = setInterval(softChime, 4000);
+    return () => clearInterval(id);
+  }, [ringing, audioOk]);
 
   const groups = useMemo(() => {
     const xs = orders ?? [];
@@ -180,6 +194,22 @@ export default function Caja() {
         }
       />
       <ErrorBox>{error}</ErrorBox>
+
+      {sound && !audioOk && (
+        <button onClick={unlockAudio} className="no-print mb-4 w-full rounded-2xl bg-warn-soft px-4 py-3 text-left font-semibold text-warn">
+          🔇 Toca aquí para activar el sonido de avisos (el navegador lo bloquea hasta el primer toque).
+        </button>
+      )}
+      {ringing && audioOk && (
+        <div className="no-print mb-4 flex items-center gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-warn">
+          <span className="animate-pulse">🔔</span>
+          <span className="font-semibold">
+            {pendingCash.length === 1 ? "1 pedido en efectivo esperando cobro" : `${pendingCash.length} pedidos en efectivo esperando cobro`}
+          </span>
+          <span className="text-sm">· el aviso sonará hasta confirmar el cobro</span>
+        </div>
+      )}
+      {IS_DEMO && <DemoSimulator />}
 
       {queue > 0 && !autoPrint && (
         <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-info-soft px-4 py-3 text-info">
