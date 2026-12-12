@@ -154,7 +154,7 @@ Sólo la llama Stripe. Verifica la firma `Stripe-Signature` con `STRIPE_WEBHOOK_
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEYS` / `SUPABASE_SERVICE_ROLE_KEY` | Los pone Supabase | — |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Frontend | Clave pública |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Frontend | `pk_test_...` / `pk_live_...` |
-| `NEXT_PUBLIC_PAYMENTS_URL` | Frontend | `{SUPABASE_URL}/functions/v1` |
+| `NEXT_PUBLIC_PAYMENTS_URL` | Frontend (opcional) | `{SUPABASE_URL}/functions/v1/create-payment-intent` (valor por defecto) |
 
 Plantilla: `supabase/functions/.env.example` (copiar a `.env`, que no se sube a Git).
 
