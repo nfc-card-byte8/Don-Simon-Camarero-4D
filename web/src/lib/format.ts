@@ -1,0 +1,53 @@
+const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+export const money = (cents: number | null | undefined) => eur.format((cents ?? 0) / 100);
+
+export const TZ = "Europe/Madrid";
+
+export function time(iso: string | null | undefined): string {
+  if (!iso) return "";
+  return new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
+}
+
+export function dateTime(iso: string | null | undefined): string {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("es-ES", {
+    day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ,
+  });
+}
+
+/** 'yyyy-mm-dd' -> 'dd/mm/yyyy' */
+export function ddmmyyyy(isoDate: string): string {
+  const [y, m, d] = isoDate.slice(0, 10).split("-");
+  return `${d}/${m}/${y}`;
+}
+
+/** Fecha de hoy en Madrid como 'yyyy-mm-dd'. */
+export function todayISO(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
+}
+
+export const MONTHS_ES = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+
+export function minutesAgo(iso: string): number {
+  return Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+}
+
+/** Convierte "12,50" o "12.5" a céntimos. Devuelve null si no es válido. */
+export function parseEuros(input: string): number | null {
+  const n = Number(input.replace(",", ".").trim());
+  if (!Number.isFinite(n) || n < 0) return null;
+  return Math.round(n * 100);
+}
+
+export function centsToInput(cents: number): string {
+  return (cents / 100).toFixed(2).replace(".", ",");
+}
+
+export function randomToken(bytes = 12): string {
+  const a = new Uint8Array(bytes);
+  crypto.getRandomValues(a);
+  return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+}

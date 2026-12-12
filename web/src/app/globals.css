@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf7f2;
+  --color-paper: #ffffff;
+  --color-ink: #1f1a17;
+  --color-muted: #6b625b;
+  --color-line: #e8e1d8;
+  --color-brand: #b4401a;
+  --color-brand-dark: #8f3213;
+  --color-brand-soft: #fbe9e1;
+  --color-ok: #15803d;
+  --color-ok-soft: #dcfce7;
+  --color-warn: #b45309;
+  --color-warn-soft: #fef3c7;
+  --color-info: #1d4ed8;
+  --color-info-soft: #dbeafe;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+@utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+@utility btn-secondary { @apply btn border border-line bg-paper text-ink hover:bg-cream; }
+@utility btn-ok { @apply btn bg-ok text-white hover:brightness-110; }
+@utility btn-ghost { @apply btn text-muted hover:bg-black/5; }
+@utility btn-danger { @apply btn border border-red-200 bg-paper text-red-700 hover:bg-red-50; }
+@utility card { @apply rounded-2xl border border-line bg-paper; }
+@utility input {
+    @apply w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+@utility label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+
+/* Impresión: sólo se imprime lo marcado como .print-area */
+@media print {
+  @page { margin: 4mm; }
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  body.printing-ticket * { visibility: hidden; }
+  body.printing-ticket .print-area, body.printing-ticket .print-area * { visibility: visible; }
+  body.printing-ticket .print-area { position: absolute; left: 0; top: 0; }
+}
