@@ -1,0 +1,126 @@
+# Base de datos (Supabase / Postgres)
+
+Un solo restaurante. Importes siempre en **céntimos** (`integer`), IVA incluido.
+Migraciones en `supabase/migrations/`, datos de ejemplo en `supabase/seed.sql`.
+
+## Tablas
+
+| Tabla | Para qué |
+|---|---|
+| `restaurant_settings` | Fila única: nombre, zona horaria (`Europe/Madrid`), IVA (10 %), hora de corte del día, interruptor `ordering_enabled`, minutos para caducar pedidos con tarjeta. |
+| `staff_profiles` | Personal enlazado a `auth.users`, con `role`: `admin` (nosotros), `owner` (dueño), `cashier` (caja). |
+| `tables` | Mesas. `token` aleatorio = lo que va en el QR y en la pegatina NFC (`https://<dominio>/m/<token>`). |
+| `categories`, `products` | Carta en ES/EN. `active=false` oculta; `available=false` = "agotado" (se ve, no se pide). |
+| `allergens`, `product_allergens` | Los 14 alérgenos UE (ya cargados) y su relación con productos. |
+| `orders` | Pedido/comanda. `serial` = `dd/mm/yyyy/n`. |
+| `order_items` | Líneas con copia de nombre y precio en el momento del pedido. |
+| `payments` | Cobros (efectivo o Stripe). Máximo un pago `succeeded` por pedido. |
+| `print_jobs` | Cola de impresión de comandas (también reimpresiones). |
+| `daily_counters` | Contador interno del número diario. Sin acceso por API. |
+
+## Ciclo de vida del pedido
+
+```
+            create_order (comensal)
+                    │
+                 pending ──────────────► cancelled   (caja, o tarjeta sin pagar tras 30 min)
+                    │
+   efectivo: confirm_cash_payment (caja)
+   tarjeta:  confirm_card_payment (webhook Stripe)
+                    │   ← aquí se asigna el número de serie y se encola la impresión
+                confirmed ──► ready ──► served          (set_order_status, caja)
+                    │
+                    └──► cancelled   (sólo owner/admin; conserva su número)
+```
+
+**Número de serie.** Se asigna al confirmar el pago, no al crear el pedido, para
+que las comandas impresas sean correlativas y sin huecos por pedidos abandonados.
+`next_daily_number()` hace un UPSERT sobre `daily_counters`, que bloquea la fila
+del día: dos cobros simultáneos nunca reciben el mismo número (probado con 60
+llamadas concurrentes). Además `orders` tiene `unique(serial)` y
+`unique(service_date, daily_number)`. El día se calcula en la zona horaria del
+local; si se quiere que lo cobrado a la 1:30 cuente para el día anterior, subir
+`restaurant_settings.day_cutoff_hour` (p. ej. a 4).
+
+## Quién puede hacer qué (RLS)
+
+| | anon (comensal) | cashier | owner | admin |
+|---|---|---|---|---|
+| Leer carta activa, alérgenos, settings | ✓ | ✓ | ✓ | ✓ |
+| Ver mesas / tokens | ✗ | ✓ | ✓ | ✓ |
+| Crear pedido | sólo `create_order` con token válido | | | |
+| Ver pedidos, pagos, informes | sólo el suyo vía `get_order_status` | ✓ | ✓ | ✓ |
+| Cobrar efectivo, marcar listo/servido, reimprimir, marcar agotado | | ✓ | ✓ | ✓ |
+| Anular pedido ya cobrado | | ✗ | ✓ | ✓ |
+| Editar carta, mesas, settings | | ✗ | ✓ | ✓ |
+| Dar de alta personal | | ✗ | sólo cajeros | ✓ |
+
+Los comensales nunca escriben en tablas: `create_order` valida el token, calcula
+los precios en el servidor (no se fía del precio del móvil) y limita a 5 pedidos
+pendientes por mesa cada 30 min. Todas las escrituras de pedidos pasan por RPC.
+
+## Funciones (RPC) — `supabase.rpc('nombre', {...})`
+
+**Comensal (anon)**
+- `get_table(p_token)` → `table_id, number, label, ordering_enabled`. Vacío si el token no vale.
+- `create_order(p_table_token, p_payment_method 'cash'|'card', p_items, p_customer_note?)` → `order_id, total_cents, status`.
+  `p_items = [{"product_id": "...", "quantity": 2, "notes": "sin cebolla"}]`.
+  Errores: `ORDERING_DISABLED`, `INVALID_TABLE`, `INVALID_ITEMS`, `PRODUCT_UNAVAILABLE:<id>`, `INVALID_QUANTITY`, `TOO_MANY_PENDING_ORDERS`.
+- `get_order_status(p_order_id, p_table_token)` → estado, serie, total y líneas. El móvil guarda `order_id` en localStorage y consulta cada pocos segundos.
+
+**Caja (authenticated con perfil de personal)**
+- `confirm_cash_payment(p_order_id)` → registra el cobro, asigna serie y encola impresión. Idempotente.
+- `set_order_status(p_order_id, 'ready'|'served')`
+- `cancel_order(p_order_id, p_reason?)`
+- `request_reprint(p_order_id)`
+- `set_product_available(p_product_id, p_available)`
+- `current_staff_role()` → para que el frontend sepa qué panel mostrar.
+
+**Agente de impresión (PC de caja, logueado como un usuario cashier)**
+- `claim_print_jobs(p_limit)` → `job_id, is_reprint, ticket` (JSON con serie, mesa, líneas, notas, total). Usa `SKIP LOCKED`; reintenta fallidos hasta 5 veces y recupera trabajos "colgados" más de 2 min.
+- `complete_print_job(p_job_id, p_ok, p_error?)`
+- Se puede escuchar Realtime en `print_jobs` (INSERT) para imprimir al instante y hacer `claim` además cada 30 s por si se pierde un evento.
+
+**Backend / Edge Functions (service_role)**
+1. `register_card_payment(p_order_id, p_provider_ref)` → devuelve el importe a cobrar. Llamarlo tras crear el PaymentIntent de Stripe (metadata `order_id`).
+2. Webhook `payment_intent.succeeded` → `confirm_card_payment(p_provider_ref, p_amount_cents, p_raw)`. Comprueba importe; idempotente ante webhooks repetidos.
+3. Webhook `payment_intent.payment_failed` → `fail_card_payment(p_provider_ref, p_raw)`. El pedido sigue `pending` para reintentar.
+4. `expire_stale_card_orders()` con pg_cron cada 10 min:
+   `select cron.schedule('expire-card-orders', '*/10 * * * *', 'select public.expire_stale_card_orders()');`
+
+## Realtime
+
+`orders` y `print_jobs` están en la publicación `supabase_realtime` (RLS aplica, sólo personal).
+La caja se suscribe a `orders`:
+- INSERT con `payment_method = 'cash'` → aviso "pedido en efectivo pendiente de cobro".
+- UPDATE a `status = 'confirmed'` con `payment_method = 'card'` → aviso "pagado con tarjeta" (la comanda ya se imprime sola).
+
+## Informes (vistas, para los PDF)
+
+Sólo personal. Ventas = `confirmed`, `ready`, `served`; lo anulado tras cobrar va aparte.
+
+- `report_orders` — una fila por comanda numerada (serie, mesa, método, total, neto, IVA, tiempos, cajero).
+- `report_daily` — por `service_date`: nº comandas, total, neto, IVA, efectivo, tarjeta, ticket medio, anulados, primer/último número.
+- `report_monthly` (`month` = día 1 del mes) y `report_yearly` (`year`).
+- `report_product_sales_daily` — unidades e importe por producto y día.
+
+Ejemplo: `supabase.from('report_daily').select('*').gte('service_date','2026-12-01').lte('service_date','2026-12-31')`.
+
+## Puesta en marcha
+
+```bash
+supabase link --project-ref <ref>
+supabase db push            # aplica las migraciones
+```
+Crear el primer admin: registrar el usuario en Auth y después, en el SQL editor:
+```sql
+insert into staff_profiles (user_id, full_name, role) values ('<uuid de auth.users>', 'Nombre', 'admin');
+```
+Para imágenes de productos, crear un bucket público `menu` en Storage y guardar la URL en `products.image_url`.
+
+## Pruebas
+
+`scripts/test-db.sh` levanta un Postgres temporal (15+), simula lo mínimo de Supabase
+(`supabase/tests/supabase_stub.sql`), aplica migraciones + seed y ejecuta
+`supabase/tests/smoke_test.sql`: permisos por rol, cálculo de totales, serie,
+idempotencia de cobros y webhooks, impresión e informes. No se puede ejecutar como root.
