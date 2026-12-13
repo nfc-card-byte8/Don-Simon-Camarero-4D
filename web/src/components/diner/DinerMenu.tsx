@@ -77,7 +77,7 @@ export default function DinerMenu({ params }: { params: Promise<{ token: string 
 
   return (
     <Shell>
-      <header className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-cream">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 pt-3">
           <div className="flex min-w-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element -- logo pequeño y estático */}

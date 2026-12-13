@@ -79,7 +79,7 @@ export default function CartaAdmin() {
           if (q && !items.length) return null;
           return (
             <section key={c.id} className="card overflow-hidden">
-              <header className="flex flex-wrap items-center gap-3 border-b border-line bg-cream/60 px-4 py-3">
+              <header className="flex flex-wrap items-center gap-3 border-b border-line bg-cream px-4 py-3">
                 <h2 className="font-display text-lg font-semibold">{c.name_es}</h2>
                 {c.name_en && <span className="text-sm text-muted">{c.name_en}</span>}
                 {!c.active && <span className="chip bg-black/5 text-muted">Oculta</span>}
