@@ -217,17 +217,6 @@ export default function NuevoPedido({ open, onClose, onCreated }: { open: boolea
                     {tables.some((t) => t.label) && <p className="mt-2 text-[11px] text-muted">En verde: terraza</p>}
                   </div>
                 )}
-                <label htmlFor="np-customer-name" className="label mt-3">Nombre del cliente <span className="font-normal normal-case text-muted">(opcional)</span></label>
-                <input
-                  id="np-customer-name"
-                  className="input py-2"
-                  placeholder="Ej.: Juan"
-                  autoComplete="off"
-                  autoCapitalize="words"
-                  maxLength={40}
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                />
               </div>
 
               <div aria-hidden className="perforation mx-5 mt-4" />
@@ -312,6 +301,8 @@ export default function NuevoPedido({ open, onClose, onCreated }: { open: boolea
           method={step.method}
           total={total}
           place={placeWithName({ channel, table_number: table?.number ?? null, customer_name: cleanName(customerName) || null })}
+          name={customerName}
+          onName={setCustomerName}
           onBack={() => setStep({ kind: "build" })}
           onConfirm={(tendered) => submit(step.method, tendered)}
         />
@@ -391,7 +382,7 @@ function PlaceOption({ on, onClick, icon, label }: { on: boolean; onClick: () =>
 }
 
 /** Paso de cobro: efectivo (entregado y cambio, opcional) o datáfono externo. */
-function PayDialog({ method, total, place, onBack, onConfirm }: { method: Method; total: number; place: string; onBack: () => void; onConfirm: (tendered: number | null) => Promise<void> }) {
+function PayDialog({ method, total, place, name, onName, onBack, onConfirm }: { method: Method; total: number; place: string; name: string; onName: (v: string) => void; onBack: () => void; onConfirm: (tendered: number | null) => Promise<void> }) {
   const [given, setGiven] = useState("");
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -430,6 +421,20 @@ function PayDialog({ method, total, place, onBack, onConfirm }: { method: Method
         <div className="my-5 rounded-2xl bg-cream px-4 py-3 text-center">
           <div className="text-xs font-semibold uppercase tracking-wide text-muted">A cobrar</div>
           <div className="font-display text-5xl font-bold tabular-nums">{money(total)}</div>
+        </div>
+
+        <div className="mb-4">
+          <label className="label" htmlFor="np-customer-name">Nombre del cliente <span className="font-normal normal-case">(opcional)</span></label>
+          <input
+            id="np-customer-name"
+            className="input"
+            placeholder="Ej.: Juan"
+            autoComplete="off"
+            autoCapitalize="words"
+            maxLength={40}
+            value={name}
+            onChange={(e) => onName(e.target.value)}
+          />
         </div>
 
         {method === "cash" ? (
