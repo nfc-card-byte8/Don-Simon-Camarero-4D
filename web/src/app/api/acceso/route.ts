@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   if (!uid && locked === 0 && kind === "admin" && initial.length >= 6 && sameSecret(secret, initial)) {
     const { data: exists } = await admin.rpc("admin_exists");
     if (exists === false) {
-      const r = await createStaffUser(admin, { full_name: "Administrador", role: "admin", secret });
+      const r = await createStaffUser(admin, { full_name: "Soporte técnico", role: "admin", secret });
       if (!r.user_id) return json({ error: r.error }, r.status ?? 500);
       uid = r.user_id;
     }

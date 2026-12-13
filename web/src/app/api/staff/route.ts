@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   if (!fullName || fullName.length > 60 || !secret || !["admin", "owner", "cashier"].includes(role ?? "")) {
     return json({ error: "Datos no válidos" }, 400);
   }
-  if (me.role === "owner" && role !== "cashier") return json({ error: "El dueño sólo puede dar de alta camareros" }, 403);
+  if (me.role === "owner" && role !== "cashier") return json({ error: "El administrador sólo puede dar de alta camareros" }, 403);
 
   const r = await createStaffUser(admin, { full_name: fullName, role, secret });
   if (!r.user_id) return json({ error: r.error }, r.status ?? 500);

@@ -72,7 +72,7 @@ function seed(): DB {
     id: uid(), number: n, label: n >= 25 ? `Terraza ${n - 24}` : null, token: `demo-mesa-${n}`, active: true,
   }));
   const staff = [
-    { user_id: "demo-admin", full_name: "Administrador", role: "admin" as StaffRole, active: true, created_at: nowISO(), email: "admin@demo" },
+    { user_id: "demo-admin", full_name: "Soporte técnico", role: "admin" as StaffRole, active: true, created_at: nowISO(), email: "admin@demo" },
     { user_id: "demo-owner", full_name: "Don Simón", role: "owner" as StaffRole, active: true, created_at: nowISO(), email: "dueno@demo" },
     { user_id: "demo-cashier", full_name: "Lucía (caja)", role: "cashier" as StaffRole, active: true, created_at: nowISO(), email: "caja@demo" },
   ];
@@ -606,7 +606,7 @@ export const demoApi: Api = {
   },
   async createStaff(s) {
     requireRole("owner", "admin");
-    if (role() === "owner" && s.role !== "cashier") throw new Error("El dueño sólo puede dar de alta cajeros");
+    if (role() === "owner" && s.role !== "cashier") throw new Error("El administrador sólo puede dar de alta cajeros");
     const db = load();
     const row: DemoStaff = { user_id: uid(), full_name: s.full_name.trim(), role: s.role, active: true, created_at: nowISO(), email: "" };
     storeSecret(db, row, s.secret);

@@ -7,7 +7,7 @@ import type { NewStaff, StaffMember, StaffRole } from "@/lib/types";
 import { ErrorBox, Modal, Spinner, Toggle } from "@/components/ui";
 import { useStaff } from "./StaffShell";
 
-export const ROLE_ES: Record<StaffRole, string> = { admin: "Administrador", owner: "Dueño", cashier: "Caja" };
+export const ROLE_ES: Record<StaffRole, string> = { admin: "Soporte técnico", owner: "Administrador", cashier: "Caja" };
 
 /** Alta y gestión del personal. El dueño sólo gestiona cajeros (lo impone también la base de datos). */
 export function StaffManager({ roles }: { roles: StaffRole[] }) {
@@ -76,7 +76,7 @@ export function StaffManager({ roles }: { roles: StaffRole[] }) {
         </table>
       )}
       <p className="px-4 py-3 text-xs text-muted">
-        Nadie usa correo: los camareros eligen su nombre y entran con su PIN; dueño y administrador, con su clave.
+        Nadie usa correo: los camareros eligen su nombre y entran con su PIN; administrador y soporte técnico, con su clave.
         Desactivar a alguien le quita el acceso al momento, sin borrar su historial.
       </p>
       {changing && (
