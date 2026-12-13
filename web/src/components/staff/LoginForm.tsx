@@ -28,6 +28,16 @@ export default function LoginForm() {
   const [error, setError] = useState("");
   const secretRef = useRef<HTMLInputElement>(null);
 
+  // Sin marca de agua en el acceso (ya muestra el sello grande). Con un efecto y no con
+  // CSS :has(), porque Next mantiene esta página montada y oculta (Activity) al navegar
+  // a la caja; al ocultarse, React limpia el efecto y la marca de agua vuelve.
+  useEffect(() => {
+    document.body.dataset.watermark = "off";
+    return () => {
+      delete document.body.dataset.watermark;
+    };
+  }, []);
+
   useEffect(() => {
     api.getSession().then((s) => s?.role && router.replace(home(s)));
     api.listLoginStaff().then(setStaff).catch((e) => setError((e as Error).message));
@@ -57,7 +67,7 @@ export default function LoginForm() {
   }
 
   return (
-    <main className="no-watermark mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-6 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-6 py-12">
       <h1 className="sr-only">Acceso del personal · Don Simón</h1>
       {/* eslint-disable-next-line @next/next/no-img-element -- logo estático */}
       <img src="/sello-don-simon.webp" alt="Don Simón · Empanadas Criollas" width={192} height={192} className="mx-auto size-44 drop-shadow-[0_8px_16px_rgb(59_36_23/0.25)]" />

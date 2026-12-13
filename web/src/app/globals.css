@@ -81,21 +81,25 @@ body:has(.staff) {
     #fff9ee;
 }
 
-/* Marca de agua: sello de Don Simón grande, fijo y centrado, detrás de todo y sin
-   capturar clics. Al estar en z-index -1 queda bajo las tarjetas y textos. */
-body::before {
+/* Marca de agua: sello de Don Simón grande, fijo y centrado. Va POR ENCIMA del
+   contenido (tarjetas opacas incluidas) pero muy suave y en modo "multiply", para
+   que se vea en todas las pantallas sin estorbar la lectura ni capturar clics.
+   z-index 60: también se ve sobre la cabecera y las pantallas superpuestas
+   (Nuevo pedido, diálogos), siempre sin capturar clics.
+   La pantalla de acceso la quita con <body data-watermark="off"> (ver LoginForm). */
+body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 60;
   pointer-events: none;
   background: url("/sello-don-simon-900.webp") center / min(78vmin, 760px) no-repeat;
-  opacity: 0.07;
+  opacity: 0.08;
+  mix-blend-mode: multiply;
 }
-/* El acceso ya muestra el sello grande: sin marca de agua. */
-body:has(.no-watermark)::before { display: none; }
+body[data-watermark="off"]::after { display: none; }
 @media print {
-  body::before { display: none; }
+  body::after { display: none; }
 }
 
 /* Cormorant trae cifras de estilo antiguo: en importes y mesas queremos cifras alineadas. */
