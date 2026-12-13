@@ -56,7 +56,7 @@ async function currentSession(): Promise<Session | null> {
   const p = prof.data as { full_name: string; role: StaffRole; active: boolean } | null;
   return {
     userId: user.id,
-    email: user.email ?? null,
+    email: null, // el email de Auth es interno (acceso sin correo): no se muestra
     role: p && p.active ? p.role : null,
     name: p?.full_name ?? null,
   };
@@ -120,9 +120,19 @@ export const supabaseApi: Api = {
 
   // ---------------- Sesión ----------------
   getSession: currentSession,
-  async signIn(email, password) {
-    const { error } = await supabase().auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message === "Invalid login credentials" ? "Email o contraseña incorrectos" : error.message);
+  async listLoginStaff() {
+    return check(await supabase().rpc("list_login_staff")) as never;
+  },
+  async staffLogin(kind, secret, userId) {
+    const res = await fetch("/api/acceso", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind, secret, user_id: userId }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error ?? `HTTP_${res.status}`);
+    const { error } = await supabase().auth.setSession({ access_token: body.access_token, refresh_token: body.refresh_token });
+    if (error) throw new Error(error.message);
     const s = await currentSession();
     if (!s) throw new Error("No se pudo iniciar sesión");
     return s;
@@ -266,7 +276,13 @@ export const supabaseApi: Api = {
     }
   },
   async listStaff() {
-    return check(await supabase().from("staff_profiles").select("*").order("created_at")) as never;
+    const sb = supabase();
+    const [list, withSecret] = await Promise.all([
+      sb.from("staff_profiles").select("*").order("created_at"),
+      sb.rpc("staff_with_secret"),
+    ]);
+    const ids = new Set(((check(withSecret) ?? []) as unknown[]).map((x) => (typeof x === "string" ? x : Object.values(x as Row)[0]) as string));
+    return (check(list) as Row[]).map((r) => ({ ...r, has_secret: ids.has(r.user_id as string) })) as never;
   },
   async createStaff(s) {
     const { data } = await supabase().auth.getSession();
@@ -280,6 +296,9 @@ export const supabaseApi: Api = {
   },
   async updateStaff(userId, patch) {
     check(await supabase().from("staff_profiles").update(patch).eq("user_id", userId));
+  },
+  async setStaffSecret(userId, secret) {
+    check(await supabase().rpc("set_staff_secret", { p_user_id: userId, p_secret: secret }));
   },
 
   // ---------------- Informes ----------------

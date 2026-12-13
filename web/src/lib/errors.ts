@@ -37,5 +37,8 @@ export function friendlyError(e: unknown, lang: "es" | "en" = "es"): string {
   const raw = errorCode(e);
   const code = raw.split(":")[0].trim();
   const dict = lang === "en" ? EN : ES;
-  return dict[code] ?? ES[code] ?? (lang === "en" ? "Something went wrong. Please try again." : `Error: ${raw}`);
+  if (dict[code] ?? ES[code]) return (dict[code] ?? ES[code])!;
+  // Mensajes ya legibles (p. ej. "El PIN debe tener entre 4 y 8 cifras") se muestran tal cual
+  if (lang === "es" && /[a-záéíóúñ]/.test(raw) && raw.includes(" ")) return raw;
+  return lang === "en" ? "Something went wrong. Please try again." : `Error: ${raw}`;
 }

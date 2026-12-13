@@ -119,6 +119,8 @@ export interface StaffMember {
   role: StaffRole;
   active: boolean;
   created_at: string;
+  /** Tiene clave/PIN puesto (si no, no puede entrar). */
+  has_secret?: boolean;
 }
 
 export interface PrintJob {
@@ -185,10 +187,16 @@ export interface ProductSalesRow {
 }
 
 export interface NewStaff {
-  email: string;
-  password: string;
   full_name: string;
   role: StaffRole;
+  /** PIN de 4 a 8 cifras (camarero) o clave de 6+ caracteres (dueño/admin). */
+  secret: string;
+}
+
+/** Camarero en la lista de la pantalla de acceso. */
+export interface LoginStaff {
+  user_id: string;
+  full_name: string;
 }
 
 /** Ticket que devuelve claim_print_jobs (lo que va impreso en la comanda). */
