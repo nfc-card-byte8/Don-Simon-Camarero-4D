@@ -60,7 +60,7 @@ export function StaffShell({ children, roles }: { children: ReactNode; roles: St
   return (
     <Ctx.Provider value={session}>
       <div className="staff min-h-dvh text-ink">
-        <header className="no-print sticky top-0 z-30 border-b border-line bg-paper/80 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset] backdrop-blur-md">
+        <header className="no-print sticky top-0 z-30 border-b border-line bg-paper">
           <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 sm:gap-6">
             <BrandBadge />
             <nav className="flex flex-1 gap-1 overflow-x-auto py-3 [scrollbar-width:none]">

@@ -94,8 +94,10 @@ body::after,
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url("/sello-don-simon-900.webp") center / min(78vmin, 760px) no-repeat;
-  opacity: 0.08;
+  background: url("/sello-don-simon-900.webp") center / min(62vmin, 600px) no-repeat;
+  /* Muy sutil y casi monocromo, para que no compita con los datos. */
+  opacity: 0.045;
+  filter: grayscale(1) sepia(0.25);
 }
 .watermark-layer::before { position: absolute; }
 body[data-watermark="off"]::after { display: none; }
