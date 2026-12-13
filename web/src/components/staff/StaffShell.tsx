@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { api, type Session } from "@/lib/api";
 import type { StaffRole } from "@/lib/types";
-import { DemoBanner, Loading } from "@/components/ui";
+import { Loading } from "@/components/ui";
 
 const Ctx = createContext<Session | null>(null);
 export const useStaff = () => useContext(Ctx)!;
@@ -89,7 +89,6 @@ export function StaffShell({ children, roles }: { children: ReactNode; roles: St
           </div>
         </header>
         <main className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:pt-12">
-          <div className="mb-3"><DemoBanner /></div>
           {children}
         </main>
       </div>
@@ -105,7 +104,7 @@ function BrandBadge() {
       className="group relative z-10 -mb-3 flex shrink-0 items-center gap-3 self-start rounded-b-3xl border border-t-0 border-line bg-paper px-2.5 py-2 shadow-[0_14px_30px_-14px_rgb(59_36_23/0.45)] transition hover:shadow-[0_18px_34px_-14px_rgb(59_36_23/0.5)] sm:-mb-8 sm:px-5 sm:py-3"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- logo pequeño y estático */}
-      <img src="/logo-don-simon.webp" alt="" width={56} height={56} className="size-10 rounded-full bg-white ring-2 ring-gold/50 ring-offset-2 ring-offset-paper transition duration-500 group-hover:rotate-[-6deg] sm:size-14" />
+      <img src="/sello-don-simon.webp" alt="" width={64} height={64} className="size-11 drop-shadow-[0_3px_6px_rgb(59_36_23/0.25)] transition duration-500 group-hover:rotate-[-6deg] sm:size-16" />
       <span className="hidden leading-tight sm:block">
         <span className="block font-display text-[28px] font-bold leading-none">Don Simón</span>
         <span className="mt-1 block text-xs tracking-wide text-muted">Empanadas Criollas · Artesanal</span>

@@ -1,16 +1,6 @@
 "use client";
 import { useEffect, type ReactNode } from "react";
-import { IS_DEMO } from "@/lib/config";
 import type { OrderStatus } from "@/lib/types";
-
-export function DemoBanner() {
-  if (!IS_DEMO) return null;
-  return (
-    <div className="no-print rounded-xl bg-warn-soft px-3 py-2 text-xs text-warn">
-      <strong>Modo demo:</strong> datos de ejemplo guardados en este navegador. Configura Supabase para usar datos reales.
-    </div>
-  );
-}
 
 export function Spinner({ className = "" }: { className?: string }) {
   return (

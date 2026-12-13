@@ -7,7 +7,7 @@ import { money, time } from "@/lib/format";
 import { useLang, type Dict } from "@/lib/i18n";
 import { getMyOrders } from "@/lib/diner-store";
 import type { DinerOrder, OrderStatus } from "@/lib/types";
-import { DemoBanner, ErrorBox, Loading } from "@/components/ui";
+import { ErrorBox, Loading } from "@/components/ui";
 import { LangSwitch } from "./LangSwitch";
 import CardPayment from "./CardPayment";
 
@@ -61,7 +61,6 @@ export default function DinerOrderStatus({ params }: { params: Promise<{ token: 
         <Link href={`/m/${token}`} className="btn-ghost -ml-2 px-2">← {t.backToMenu}</Link>
         <LangSwitch lang={lang} setLang={setLang} />
       </div>
-      <DemoBanner />
       <ErrorBox>{error}</ErrorBox>
       {order === null && <ErrorBox>{lang === "es" ? "Pedido no encontrado." : "Order not found."}</ErrorBox>}
       {order && (

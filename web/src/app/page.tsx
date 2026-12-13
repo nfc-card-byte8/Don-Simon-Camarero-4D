@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { DemoBanner } from "@/components/ui";
 import { IS_DEMO } from "@/lib/config";
 
 export default function Home() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-6 py-12">
-      <DemoBanner />
       <div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- logo pequeño y estático */}
+        <img src="/sello-don-simon.webp" alt="" width={112} height={112} className="mb-4 size-28 drop-shadow-[0_4px_10px_rgb(59_36_23/0.25)]" />
         <p className="text-sm font-semibold uppercase tracking-widest text-brand">Camarero 4D</p>
         <h1 className="mt-2 font-display text-4xl font-semibold">Don Simón</h1>
         <p className="mt-3 text-muted">
