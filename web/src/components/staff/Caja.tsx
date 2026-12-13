@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
-import { methodLabel, minutesAgo, money, placeBadge, placeLabel, time, todayISO } from "@/lib/format";
+import { cleanName, methodLabel, minutesAgo, money, placeBadge, placeLabel, placeWithName, time, todayISO } from "@/lib/format";
 import type { Order, Settings } from "@/lib/types";
 import { ErrorBox, Modal, Spinner, StatusChip, Toggle } from "@/components/ui";
 import { isManager, useStaff } from "./StaffShell";
@@ -240,8 +240,7 @@ export default function Caja() {
           <Column title="Por cobrar · efectivo" count={groups.cash.length} tone="cash">
             {groups.cash.map((o) => (
               <OrderCard key={o.id} o={o} tone="cash" flash={flash.has(o.id)}>
-                <ConfirmButton label={`Cobrado ${money(o.total_cents)}`} onConfirm={() => act(() => api.confirmCash(o.id), printQueue)} />
-                <button className="btn-ghost" onClick={() => setCancelling(o)}>Anular</button>
+                <CashConfirm o={o} onConfirm={(name) => act(() => api.confirmCash(o.id, name), printQueue)} onCancel={() => setCancelling(o)} />
               </OrderCard>
             ))}
             {groups.cardWaiting.length > 0 && (
@@ -310,7 +309,7 @@ export default function Caja() {
                     {o.status === "cancelled" && <span className="ml-2"><StatusChip status="cancelled" label="Anulado" /></span>}
                   </div>
                   <div className="text-xs text-muted">
-                    {placeLabel(o, true)} · {methodLabel(o.payment_method)}{o.created_by ? " · pedido en caja" : ""}
+                    {placeWithName(o, true)} · {methodLabel(o.payment_method)}{o.created_by ? " · pedido en caja" : ""}
                   </div>
                 </div>
                 <span className="flex gap-1">
@@ -484,7 +483,10 @@ function OrderCard({ o, tone, children, flash, compact }: { o: Order; tone: Tone
           {placeBadge(o)}
         </span>
         <div className="min-w-0 flex-1">
-          <div className="font-display text-2xl font-semibold leading-none">{placeLabel(o)}</div>
+          <div className="truncate font-display text-2xl font-semibold leading-none" title={placeWithName(o)}>
+            {placeLabel(o)}
+            {o.customer_name && <span className="text-brand"> · {o.customer_name}</span>}
+          </div>
           <div className="mt-1 truncate text-xs text-muted">
             {o.created_by ? "Pedido en caja · " : ""}{o.channel === "table" && o.table_label ? `${o.table_label} · ` : ""}{time(o.created_at)}
             {o.serial && (
@@ -536,8 +538,49 @@ function CardIcon() {
   );
 }
 
+/**
+ * Cobro en efectivo: la caja confirma o escribe el nombre del cliente
+ * (obligatorio en pedidos de mesa; si el comensal ya lo puso, viene relleno).
+ */
+function CashConfirm({ o, onConfirm, onCancel }: { o: Order; onConfirm: (name: string) => Promise<void>; onCancel: () => void }) {
+  const [name, setName] = useState(o.customer_name ?? "");
+  const [nudge, setNudge] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const required = (o.channel ?? "table") === "table";
+  const missing = required && !cleanName(name);
+  return (
+    <div className="w-full space-y-2">
+      <div>
+        <label htmlFor={`name-${o.id}`} className="sr-only">Nombre del cliente</label>
+        <input
+          ref={input}
+          id={`name-${o.id}`}
+          className={`input py-2 text-sm ${nudge && missing ? "border-brand ring-2 ring-brand/25" : ""}`}
+          placeholder={required ? "Nombre del cliente" : "Nombre del cliente (opcional)"}
+          autoComplete="off"
+          autoCapitalize="words"
+          maxLength={40}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          aria-invalid={nudge && missing}
+        />
+        {nudge && missing && <p className="mt-1 text-xs font-semibold text-brand">Pregunta el nombre al cliente para cobrar</p>}
+      </div>
+      <div className="flex gap-2">
+        <ConfirmButton
+          label={`Cobrado ${money(o.total_cents)}`}
+          blocked={missing}
+          onBlocked={() => { setNudge(true); input.current?.focus(); }}
+          onConfirm={() => onConfirm(cleanName(name))}
+        />
+        <button className="btn-ghost" onClick={onCancel}>Anular</button>
+      </div>
+    </div>
+  );
+}
+
 /** Botón de dos toques para evitar cobros por error. */
-function ConfirmButton({ label, onConfirm }: { label: string; onConfirm: () => Promise<void> }) {
+function ConfirmButton({ label, onConfirm, blocked, onBlocked }: { label: string; onConfirm: () => Promise<void>; blocked?: boolean; onBlocked?: () => void }) {
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -550,6 +593,7 @@ function ConfirmButton({ label, onConfirm }: { label: string; onConfirm: () => P
       disabled={busy}
       className={`${armed ? "btn-primary" : "btn-ok"} flex-1`}
       onClick={async () => {
+        if (blocked) return onBlocked?.();
         if (!armed) return setArmed(true);
         setBusy(true);
         await onConfirm();
@@ -584,7 +628,7 @@ function OrderingSwitch({ settings, canEdit, onChange }: { settings: Settings | 
 function CancelModal({ order, onClose, onConfirm }: { order: Order | null; onClose: () => void; onConfirm: (reason: string) => Promise<void> }) {
   const [reason, setReason] = useState("");
   return (
-    <Modal open={!!order} onClose={onClose} title={order ? `Anular pedido · ${placeLabel(order)}` : ""}>
+    <Modal open={!!order} onClose={onClose} title={order ? `Anular pedido · ${placeWithName(order)}` : ""}>
       {order && (
         <div className="space-y-3">
           <p className="text-sm text-muted">

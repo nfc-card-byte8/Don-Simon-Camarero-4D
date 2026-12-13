@@ -125,19 +125,20 @@ function DayReport({ name }: { name: string }) {
             <div className="card overflow-x-auto">
               <h3 className="border-b border-line px-4 py-3 font-semibold">Comandas del {ddmmyyyy(date)}</h3>
               <table className="w-full text-sm">
-                <thead className="text-left text-xs uppercase text-muted"><tr><th className="px-4 py-2">Nº</th><th>Hora</th><th>Origen</th><th>Pago</th><th>Estado</th><th className="px-4 text-right">Total</th></tr></thead>
+                <thead className="text-left text-xs uppercase text-muted"><tr><th className="px-4 py-2">Nº</th><th>Hora</th><th>Origen</th><th>Cliente</th><th>Pago</th><th>Estado</th><th className="px-4 text-right">Total</th></tr></thead>
                 <tbody className="divide-y divide-line">
                   {orders.map((o) => (
                     <tr key={o.order_id}>
                       <td className="px-4 py-2 font-mono text-xs"><Link className="hover:underline" href={`/panel/comanda/${o.order_id}`}>{o.serial}</Link></td>
                       <td>{time(o.confirmed_at)}</td>
                       <td>{placeLabel(o)}{o.from_till && o.channel === "table" && <span className="ml-1 text-xs text-muted">· caja</span>}</td>
+                      <td className="max-w-40 truncate" title={o.customer_name ?? ""}>{o.customer_name ?? <span className="text-muted">—</span>}</td>
                       <td>{methodLabel(o.payment_method)}</td>
                       <td><StatusChip status={o.status} /></td>
                       <td className="px-4 text-right font-semibold tabular-nums">{money(o.total_cents)}</td>
                     </tr>
                   ))}
-                  {!orders.length && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">Sin comandas este día</td></tr>}
+                  {!orders.length && <tr><td colSpan={7} className="px-4 py-8 text-center text-muted">Sin comandas este día</td></tr>}
                 </tbody>
               </table>
             </div>

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
-import { money, parseEuros, placeLabel } from "@/lib/format";
+import { cleanName, money, parseEuros, placeWithName } from "@/lib/format";
 import type { Category, Order, OrderChannel, Product, TableRow } from "@/lib/types";
 import { ErrorBox, Spinner } from "@/components/ui";
 
@@ -26,6 +26,7 @@ export default function NuevoPedido({ open, onClose, onCreated }: { open: boolea
   const [lines, setLines] = useState<Line[]>([]);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [customerName, setCustomerName] = useState("");
   const [channel, setChannel] = useState<OrderChannel>("bar");
   const [tableId, setTableId] = useState<string | null>(null);
   const [step, setStep] = useState<Step>({ kind: "build" });
@@ -61,6 +62,7 @@ export default function NuevoPedido({ open, onClose, onCreated }: { open: boolea
   function reset() {
     setLines([]);
     setNote("");
+    setCustomerName("");
     setNoteFor(null);
     setChannel("bar");
     setTableId(null);
@@ -108,6 +110,7 @@ export default function NuevoPedido({ open, onClose, onCreated }: { open: boolea
         method,
         items: lines.map((l) => ({ product_id: l.product.id, quantity: l.quantity, notes: l.notes })),
         note,
+        customer_name: cleanName(customerName),
         tendered_cents: method === "cash" ? tendered : null,
       });
       setStep({ kind: "done", order, change: method === "cash" && tendered != null ? tendered - order.total_cents : null });
@@ -214,6 +217,17 @@ export default function NuevoPedido({ open, onClose, onCreated }: { open: boolea
                     {tables.some((t) => t.label) && <p className="mt-2 text-[11px] text-muted">En verde: terraza</p>}
                   </div>
                 )}
+                <label htmlFor="np-customer-name" className="label mt-3">Nombre del cliente <span className="font-normal normal-case text-muted">(opcional)</span></label>
+                <input
+                  id="np-customer-name"
+                  className="input py-2"
+                  placeholder="Ej.: Juan"
+                  autoComplete="off"
+                  autoCapitalize="words"
+                  maxLength={40}
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                />
               </div>
 
               <div aria-hidden className="perforation mx-5 mt-4" />
@@ -297,7 +311,7 @@ export default function NuevoPedido({ open, onClose, onCreated }: { open: boolea
         <PayDialog
           method={step.method}
           total={total}
-          place={placeLabel({ channel, table_number: table?.number ?? null })}
+          place={placeWithName({ channel, table_number: table?.number ?? null, customer_name: cleanName(customerName) || null })}
           onBack={() => setStep({ kind: "build" })}
           onConfirm={(tendered) => submit(step.method, tendered)}
         />
@@ -484,7 +498,7 @@ function Done({ order, change, onAnother, onClose }: { order: Order; change: num
         <h3 className="mt-4 font-display text-3xl font-semibold">Comanda enviada</h3>
         <p className="mt-1 font-semibold tabular-nums">{order.serial}</p>
         <p className="text-sm text-muted">
-          {placeLabel(order, true)} · {order.payment_method === "cash" ? "Efectivo" : "Datáfono"} · {money(order.total_cents)}
+          {placeWithName(order, true)} · {order.payment_method === "cash" ? "Efectivo" : "Datáfono"} · {money(order.total_cents)}
         </p>
         {change != null && (
           <div className="mt-5 rounded-2xl bg-ok-soft px-4 py-3">

@@ -10,6 +10,7 @@ import type {
   ReportMonthlyRow, ReportOrderRow, ReportTotals, ReportYearlyRow, Settings, StaffMember, StaffRole, TableRow,
 } from "./types";
 import { CARTA_DON_SIMON } from "./carta-don-simon";
+import { cleanName } from "./format";
 
 interface Payment { order_id: string; method: PaymentMethod; amount_cents: number; status: "succeeded"; tendered_cents?: number | null }
 interface DB {
@@ -36,6 +37,8 @@ const ALLERGENS: Allergen[] = [
   ["mustard", "Mostaza", "Mustard"], ["sesame", "Sésamo", "Sesame"], ["sulphites", "Dióxido de azufre y sulfitos", "Sulphites"],
   ["lupin", "Altramuces", "Lupin"], ["molluscs", "Moluscos", "Molluscs"],
 ].map(([code, name_es, name_en], i) => ({ code, name_es, name_en, sort_order: i + 1 }));
+
+const DEMO_NAMES = ["Juan", "María", "Carlos", "Lucía", "Andrés", "Sofía", "Pedro", "Valentina", "Diego", "Camila", "Luis", "Ana"];
 
 const uid = () => crypto.randomUUID();
 const nowISO = () => new Date().toISOString();
@@ -101,11 +104,12 @@ function seed(): DB {
       const t = tables[Math.floor(rand() * tables.length)];
       const method = rand() < 0.45 ? "cash" : "card";
       const cancelled = rand() < 0.03;
+      const customer_name = DEMO_NAMES[Math.floor(rand() * DEMO_NAMES.length)];
       db.orders.push({
         id: uid(), channel: "table", table_id: t.id, table_number: t.number, table_label: t.label,
         status: cancelled ? "cancelled" : "served", payment_method: method,
         service_date: date, daily_number: n, serial: serialOf(date, n), total_cents: total, vat_rate: 10,
-        customer_note: null, created_at: created.toISOString(), confirmed_at: created.toISOString(),
+        customer_note: null, customer_name, created_at: created.toISOString(), confirmed_at: created.toISOString(),
         ready_at: created.toISOString(), served_at: created.toISOString(),
         cancelled_at: cancelled ? created.toISOString() : null, cancel_reason: cancelled ? "Error en el pedido" : null, items,
       });
@@ -276,7 +280,7 @@ function reportOrderRow(o: Order): ReportOrderRow {
     table_number: o.table_number, status: o.status, payment_method: o.payment_method,
     total_cents: o.total_cents, net_cents: net, vat_cents: o.total_cents - net, vat_rate: o.vat_rate,
     items_count: o.items.reduce((s, i) => s + i.quantity, 0), created_at: o.created_at,
-    confirmed_at: o.confirmed_at, cancel_reason: o.cancel_reason, confirmed_by_name: null,
+    confirmed_at: o.confirmed_at, cancel_reason: o.cancel_reason, confirmed_by_name: null, customer_name: o.customer_name ?? null,
   };
 }
 function totals(rows: ReportOrderRow[]): ReportTotals {
@@ -320,12 +324,14 @@ export const demoApi: Api = {
     const t = load().tables.find((x) => x.token === token && x.active);
     return delay(t ? { table_id: t.id, number: t.number, label: t.label, ordering_enabled: load().settings.ordering_enabled } : null);
   },
-  async createOrder(token, method, items, note) {
+  async createOrder(token, method, items, note, customerName) {
     const db = load();
     if (!db.settings.ordering_enabled) return fail("ORDERING_DISABLED");
     const t = db.tables.find((x) => x.token === token && x.active);
     if (!t) return fail("INVALID_TABLE");
     if (!items.length || items.length > 40) return fail("INVALID_ITEMS");
+    const name = cleanName(customerName);
+    if (method === "card" && !name) return fail("CUSTOMER_NAME_REQUIRED");
     const recent = db.orders.filter((o) => o.table_id === t.id && o.status === "pending" && Date.now() - +new Date(o.created_at) < 30 * 60000);
     if (recent.length >= 5) return fail("TOO_MANY_PENDING_ORDERS");
     const lines = [];
@@ -339,7 +345,7 @@ export const demoApi: Api = {
       id: uid(), channel: "table", table_id: t.id, table_number: t.number, table_label: t.label, status: "pending", payment_method: method,
       service_date: null, daily_number: null, serial: null,
       total_cents: lines.reduce((s, l) => s + l.unit_price_cents * l.quantity, 0), vat_rate: db.settings.vat_rate,
-      customer_note: note.trim() || null, created_at: nowISO(), confirmed_at: null, ready_at: null, served_at: null,
+      customer_note: note.trim() || null, customer_name: name || null, created_at: nowISO(), confirmed_at: null, ready_at: null, served_at: null,
       cancelled_at: null, cancel_reason: null, items: lines,
     };
     db.orders.push(o);
@@ -352,7 +358,7 @@ export const demoApi: Api = {
     const o = db.orders.find((x) => x.id === orderId);
     const t = o && db.tables.find((x) => x.id === o.table_id);
     if (!o || !t || t.token !== token) return delay(null);
-    return delay({ order_id: o.id, status: o.status, serial: o.serial, payment_method: o.payment_method, total_cents: o.total_cents, created_at: o.created_at, items: o.items }, 60);
+    return delay({ order_id: o.id, status: o.status, serial: o.serial, payment_method: o.payment_method, total_cents: o.total_cents, created_at: o.created_at, items: o.items, customer_name: o.customer_name ?? null }, 60);
   },
   async createCardIntent(orderId) {
     const o = load().orders.find((x) => x.id === orderId);
@@ -431,12 +437,15 @@ export const demoApi: Api = {
     listeners.add(onChange);
     return () => listeners.delete(onChange);
   },
-  async confirmCash(orderId) {
+  async confirmCash(orderId, customerName) {
     requireRole("cashier", "owner", "admin");
     const db = load();
     const o = db.orders.find((x) => x.id === orderId);
     if (!o) return fail("ORDER_NOT_FOUND");
     if (o.status !== "pending") return;
+    const name = cleanName(customerName) || o.customer_name || "";
+    if (!name && (o.channel ?? "table") === "table") return fail("CUSTOMER_NAME_REQUIRED");
+    o.customer_name = name || null;
     confirmOrder(db, o, "cash");
     save();
     emit(o, "UPDATE");
@@ -463,7 +472,7 @@ export const demoApi: Api = {
     const o: Order = {
       id: uid(), channel: sale.channel, table_id: t?.id ?? null, table_number: t?.number ?? null, table_label: t?.label ?? null,
       status: "pending", payment_method: sale.method, service_date: null, daily_number: null, serial: null,
-      total_cents: total, vat_rate: db.settings.vat_rate, customer_note: sale.note.trim().slice(0, 500) || null,
+      total_cents: total, vat_rate: db.settings.vat_rate, customer_note: sale.note.trim().slice(0, 500) || null, customer_name: cleanName(sale.customer_name) || null,
       created_at: nowISO(), confirmed_at: null, ready_at: null, served_at: null, cancelled_at: null, cancel_reason: null,
       created_by: me?.userId ?? null, items: lines,
     };
@@ -699,7 +708,7 @@ export const demoApi: Api = {
       out.push({
         job_id: j.id, is_reprint: j.is_reprint,
         ticket: {
-          serial: o.serial!, channel: o.channel ?? "table", table_number: o.table_number, table_label: o.table_label, payment_method: o.payment_method,
+          serial: o.serial!, channel: o.channel ?? "table", table_number: o.table_number, table_label: o.table_label, customer_name: o.customer_name ?? null, payment_method: o.payment_method,
           total_cents: o.total_cents, customer_note: o.customer_note, confirmed_at: o.confirmed_at, items: o.items,
         },
       });

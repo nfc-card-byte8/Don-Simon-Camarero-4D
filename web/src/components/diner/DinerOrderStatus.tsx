@@ -77,7 +77,7 @@ export default function DinerOrderStatus({ params }: { params: Promise<{ token: 
 
           <div className="card mt-4 p-4">
             <div className="mb-2 flex items-center justify-between text-sm text-muted">
-              <span>{t.order} · {time(order.created_at)}</span>
+              <span>{t.order} · {time(order.created_at)}{order.customer_name && <> · {t.forName} <strong className="text-ink">{order.customer_name}</strong></>}</span>
               {order.serial && <span>{t.serial} <strong className="text-ink">{order.serial}</strong></span>}
             </div>
             <ul className="divide-y divide-line">

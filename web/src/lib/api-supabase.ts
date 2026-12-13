@@ -86,13 +86,14 @@ export const supabaseApi: Api = {
     return rows && rows.length ? (rows[0] as never) : null;
   },
 
-  async createOrder(token, method, items, note) {
+  async createOrder(token, method, items, note, customerName) {
     const rows = check(
       await supabase().rpc("create_order", {
         p_table_token: token,
         p_payment_method: method,
         p_items: items.map((i) => ({ product_id: i.product_id, quantity: i.quantity, notes: i.notes || null })),
         p_customer_note: note || null,
+        p_customer_name: customerName.trim() || null,
       }),
     ) as Row[];
     return { order_id: rows[0].order_id as string, total_cents: rows[0].total_cents as number };
@@ -175,8 +176,8 @@ export const supabaseApi: Api = {
       sb.removeChannel(ch);
     };
   },
-  async confirmCash(orderId) {
-    check(await supabase().rpc("confirm_cash_payment", { p_order_id: orderId }));
+  async confirmCash(orderId, customerName) {
+    check(await supabase().rpc("confirm_cash_payment", { p_order_id: orderId, p_customer_name: customerName?.trim() || null }));
   },
   async createCounterOrder(sale) {
     const row = check(
@@ -187,6 +188,7 @@ export const supabaseApi: Api = {
         p_customer_note: sale.note.trim() || null,
         p_tendered_cents: sale.method === "cash" ? (sale.tendered_cents ?? null) : null,
         p_table_id: sale.channel === "table" ? (sale.table_id ?? null) : null,
+        p_customer_name: sale.customer_name?.trim() || null,
       }),
     ) as Row;
     const order = await supabaseApi.getOrder(row.id as string);

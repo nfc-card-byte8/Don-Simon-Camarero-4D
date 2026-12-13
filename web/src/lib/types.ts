@@ -92,6 +92,8 @@ export interface Order {
   total_cents: number;
   vat_rate: number;
   customer_note: string | null;
+  /** Nombre del cliente ("Mesa 1 · Juan"). Ausente en pedidos antiguos. */
+  customer_name?: string | null;
   created_at: string;
   confirmed_at: string | null;
   ready_at: string | null;
@@ -112,6 +114,7 @@ export interface DinerOrder {
   total_cents: number;
   created_at: string;
   items: OrderItem[];
+  customer_name?: string | null;
 }
 
 /** Pedido que forma y cobra el personal en la caja (barra, para llevar o en una mesa). */
@@ -122,6 +125,8 @@ export interface CounterSale {
   method: Exclude<PaymentMethod, "card">;
   items: CartLine[];
   note: string;
+  /** Nombre del cliente, opcional en caja. */
+  customer_name?: string;
   /** Sólo efectivo, opcional: lo que entrega el cliente. */
   tendered_cents?: number | null;
 }
@@ -174,6 +179,7 @@ export interface ReportOrderRow {
   confirmed_by_name: string | null;
   /** Creada desde la caja (no desde el móvil del comensal). */
   from_till?: boolean;
+  customer_name?: string | null;
 }
 
 export interface ReportTotals {
@@ -233,6 +239,7 @@ export interface Ticket {
   channel: OrderChannel;
   table_number: number | null;
   table_label: string | null;
+  customer_name?: string | null;
   payment_method: PaymentMethod;
   total_cents: number;
   customer_note: string | null;

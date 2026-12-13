@@ -3,7 +3,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
-import { dateTime, methodLabel, money, placeLabel } from "@/lib/format";
+import { dateTime, methodLabel, money, placeWithName } from "@/lib/format";
 import { pdfOrder } from "@/lib/pdf";
 import type { Order } from "@/lib/types";
 import { ErrorBox, Loading, PageHeader, StatusChip } from "@/components/ui";
@@ -29,7 +29,7 @@ export default function Comanda({ params }: { params: Promise<{ id: string }> })
     <div>
       <PageHeader
         title={`Comanda ${order.serial ?? "(sin cobrar)"}`}
-        subtitle={<>{placeLabel(order, true)} · {methodLabel(order.payment_method)} · {money(order.total_cents)} · <StatusChip status={order.status} /></>}
+        subtitle={<>{placeWithName(order, true)} · {methodLabel(order.payment_method)} · {money(order.total_cents)} · <StatusChip status={order.status} /></>}
         actions={
           <>
             <Link href="/panel" className="btn-ghost">← Caja</Link>
@@ -64,6 +64,7 @@ export default function Comanda({ params }: { params: Promise<{ id: string }> })
           <TicketView ticket={orderToTicket(order)} name={name} />
         </div>
         <dl className="no-print card grid h-fit grid-cols-[auto_1fr] gap-x-6 gap-y-2 p-4 text-sm">
+          <dt className="text-muted">Cliente</dt><dd>{order.customer_name || "—"}</dd>
           <dt className="text-muted">Pedido</dt><dd>{dateTime(order.created_at)}</dd>
           <dt className="text-muted">Cobrado</dt><dd>{dateTime(order.confirmed_at) || "—"}</dd>
           <dt className="text-muted">Listo</dt><dd>{dateTime(order.ready_at) || "—"}</dd>

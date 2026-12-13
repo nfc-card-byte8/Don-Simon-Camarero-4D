@@ -140,7 +140,7 @@ async function newOrder(method: "cash" | "card", table = 1): Promise<{ id: strin
   const r = await sql.begin(async (tx) => {
     await tx`set local role anon`;
     return await tx`select * from public.create_order(${token}, ${method}::public.payment_method,
-      ${tx.json(items.map((i) => ({ product_id: i.id, quantity: 2 })))}, null)`;
+      ${tx.json(items.map((i) => ({ product_id: i.id, quantity: 2 })))}, null, 'Ana')`;
   });
   return { id: r[0].order_id, token, total: r[0].total_cents };
 }
@@ -325,7 +325,7 @@ Deno.test({
       await sql.begin(async (tx) => {
         await tx`select set_config('request.jwt.claim.sub', ${cashier}, true)`;
         await tx`set local role authenticated`;
-        await tx`select public.confirm_cash_payment(${cash.id}::uuid)`;
+        await tx`select public.confirm_cash_payment(${cash.id}::uuid, 'Luis')`;
       });
       assertEquals((await orderRow(card.id)).daily_number, 1);
       assertEquals((await orderRow(cash.id)).daily_number, 2);

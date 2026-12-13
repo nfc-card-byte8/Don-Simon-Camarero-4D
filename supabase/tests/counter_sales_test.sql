@@ -40,11 +40,12 @@ declare r record; o public.orders; n int; before_cash bigint; before_total bigin
 begin
   select coalesce(sum(total_cents), 0), coalesce(sum(cash_cents), 0) into before_total, before_cash from public.report_daily;
 
-  -- Barra, efectivo, entrega 20 €: 1 bravas (550) + 2 cañas (400) = 950
+  -- Barra, efectivo, entrega 20 €: 1 bravas (550) + 2 cañas (400) = 950. Nombre opcional: "Pepe".
   o := public.create_counter_order('bar', 'cash',
          jsonb_build_array(jsonb_build_object('product_id', bravas, 'quantity', 1, 'notes', 'sin picante'),
                            jsonb_build_object('product_id', cana, 'quantity', 2)),
-         'Cliente de pie', 2000);
+         'Cliente de pie', 2000, null, 'Pepe');
+  assert o.customer_name = 'Pepe', 'nombre en barra';
   assert o.status = 'confirmed' and o.serial is not null and o.table_id is null and o.channel = 'bar', 'barra confirmada con serie';
   assert o.total_cents = 950, 'total barra: ' || o.total_cents;
   assert o.confirmed_by = '00000000-0000-0000-0000-00000000000c', 'confirmed_by = cajero';
@@ -57,6 +58,7 @@ begin
   o := public.create_counter_order('takeaway', 'terminal',
          jsonb_build_array(jsonb_build_object('product_id', cana, 'quantity', 3)));
   assert o.status = 'confirmed' and o.channel = 'takeaway' and o.payment_method = 'terminal', 'para llevar con datáfono';
+  assert o.customer_name is null, 'sin nombre en caja es válido';
   select * into r from public.payments p where p.order_id = o.id;
   assert r.method = 'terminal' and r.tendered_cents is null and r.provider is null, 'pago datáfono';
 
@@ -73,6 +75,7 @@ begin
   -- Informes: origen y método
   select * into r from public.report_orders where channel = 'bar';
   assert r.table_number is null and r.total_cents = 950, 'report_orders incluye barra sin mesa';
+  assert r.customer_name = 'Pepe', 'report_orders lleva el nombre';
   select sum(total_cents) - before_total as t, sum(cash_cents) - before_cash as c,
          sum(terminal_cents) as term, sum(bar_cents) as bar, sum(takeaway_cents) as tk, sum(table_cents) as tab,
          sum(card_cents) as card
@@ -84,7 +87,8 @@ begin
   -- Impresión: el ticket dice el origen
   for job in select * from public.claim_print_jobs(20) loop
     if job.ticket ->> 'channel' = 'bar' then
-      assert job.ticket ->> 'table_number' is null and job.ticket ->> 'payment_method' = 'cash', 'ticket de barra';
+      assert job.ticket ->> 'table_number' is null and job.ticket ->> 'payment_method' = 'cash'
+             and job.ticket ->> 'customer_name' = 'Pepe', 'ticket de barra con nombre';
     end if;
     perform public.complete_print_job(job.job_id, true);
   end loop;

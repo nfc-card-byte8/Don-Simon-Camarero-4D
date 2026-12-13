@@ -28,7 +28,8 @@ export interface Api {
   // ----- Comensal (anon) -----
   getMenu(): Promise<Menu>;
   getTable(token: string): Promise<TableInfo | null>;
-  createOrder(token: string, method: PaymentMethod, items: CartLine[], note: string): Promise<{ order_id: string; total_cents: number }>;
+  /** customerName: obligatorio con tarjeta (se pide antes de pagar), opcional en efectivo. */
+  createOrder(token: string, method: PaymentMethod, items: CartLine[], note: string, customerName: string): Promise<{ order_id: string; total_cents: number }>;
   getOrderStatus(orderId: string, token: string): Promise<DinerOrder | null>;
   createCardIntent(orderId: string, token: string): Promise<CardIntent>;
   /** Sólo demo: simula que Stripe confirma el pago. */
@@ -49,7 +50,8 @@ export interface Api {
   listOrders(opts: { since?: string; statuses?: OrderStatus[] }): Promise<Order[]>;
   getOrder(id: string): Promise<Order | null>;
   subscribeOrders(onChange: (evt: { type: "INSERT" | "UPDATE" | "DELETE"; id: string; status?: OrderStatus; payment_method?: PaymentMethod }) => void): () => void;
-  confirmCash(orderId: string): Promise<void>;
+  /** Cobro en efectivo; la caja confirma o escribe el nombre del cliente (obligatorio en pedidos de mesa). */
+  confirmCash(orderId: string, customerName?: string): Promise<void>;
   /** Pedido formado en la caja (barra, para llevar o mesa) y cobrado en el acto. Devuelve la comanda ya numerada. */
   createCounterOrder(sale: CounterSale): Promise<Order>;
   setOrderStatus(orderId: string, status: "ready" | "served"): Promise<void>;
