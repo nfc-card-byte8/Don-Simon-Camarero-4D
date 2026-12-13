@@ -121,7 +121,7 @@ export default function NuevoPedido({ open, onClose, onCreated }: { open: boolea
   if (!open) return null;
 
   return (
-    <div className="staff no-print fixed inset-0 z-50 flex flex-col bg-cream" role="dialog" aria-modal="true" aria-label="Nuevo pedido">
+    <div className="staff watermark-layer no-print fixed inset-0 z-50 flex flex-col bg-cream" role="dialog" aria-modal="true" aria-label="Nuevo pedido">
       {/* Cabecera */}
       <header className="flex items-center gap-3 border-b border-line bg-paper px-4 py-3 shadow-sm sm:px-6">
         <PlusBadge />

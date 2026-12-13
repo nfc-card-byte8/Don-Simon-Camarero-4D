@@ -362,7 +362,7 @@ const TONES: Record<Tone, { dot: string; pill: string; badge: string; band: stri
 function Column({ title, count, tone, children }: { title: string; count: number; tone: Tone; children: React.ReactNode }) {
   const t = TONES[tone];
   return (
-    <section className="no-print relative overflow-hidden rounded-3xl border border-line bg-paper/70 shadow-[var(--shadow-ticket)] backdrop-blur-sm">
+    <section className="no-print relative overflow-hidden rounded-3xl border border-line bg-paper/60 shadow-[var(--shadow-ticket)]">
       <div aria-hidden className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${t.band} to-transparent`} />
       <h2 className="flex items-center gap-2.5 px-5 pb-3 pt-4 text-[15px] font-semibold">
         <span className={`relative flex size-2.5`}>
