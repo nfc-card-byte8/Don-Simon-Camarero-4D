@@ -59,8 +59,8 @@ export function StaffShell({ children, roles }: { children: ReactNode; roles: St
 
   return (
     <Ctx.Provider value={session}>
-      <div className="min-h-dvh">
-        <header className="no-print sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
+      <div className="staff min-h-dvh text-ink">
+        <header className="no-print sticky top-0 z-30 border-b border-line bg-paper/80 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset] backdrop-blur-md">
           <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 sm:gap-6">
             <BrandBadge />
             <nav className="flex flex-1 gap-1 overflow-x-auto py-3 [scrollbar-width:none]">
@@ -68,14 +68,14 @@ export function StaffShell({ children, roles }: { children: ReactNode; roles: St
                 <Link
                   key={n.href}
                   href={n.href}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${isActive(n.href) ? "bg-ink text-white shadow-sm" : "text-ink/70 hover:bg-black/5 hover:text-ink"}`}
+                  className={`shrink-0 rounded-full px-4 py-1.5 text-[15px] font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${isActive(n.href) ? "bg-ink text-cream shadow-[0_6px_14px_-6px_rgb(59_36_23/0.6)]" : "text-ink/70 hover:bg-gold-soft hover:text-ink"}`}
                 >
                   {n.label}
                 </Link>
               ))}
             </nav>
-            <div className="hidden items-center gap-2 rounded-xl border border-line bg-paper py-1 pl-1 pr-3 shadow-sm sm:flex">
-              <span aria-hidden className="grid size-8 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand">
+            <div className="hidden items-center gap-2.5 rounded-full border border-line bg-paper py-1 pl-1 pr-4 shadow-sm sm:flex">
+              <span aria-hidden className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-gold-soft to-brand-soft font-display text-lg font-bold text-brand-dark ring-1 ring-gold/40">
                 {initial(session.name ?? session.email)}
               </span>
               <div className="text-xs leading-tight">
@@ -83,7 +83,7 @@ export function StaffShell({ children, roles }: { children: ReactNode; roles: St
                 <div className="text-muted">{roleName}</div>
               </div>
             </div>
-            <button className="btn-ghost gap-1.5 px-2 py-1.5 text-xs" onClick={() => api.signOut().then(() => router.replace("/login"))}>
+            <button className="btn-ghost gap-1.5 rounded-full px-3 py-1.5 text-sm hover:bg-ember-soft hover:text-ember" onClick={() => api.signOut().then(() => router.replace("/login"))}>
               <LogoutIcon /> Salir
             </button>
           </div>
@@ -102,13 +102,13 @@ function BrandBadge() {
   return (
     <Link
       href="/panel"
-      className="relative z-10 -mb-3 flex shrink-0 items-center gap-3 self-start rounded-b-2xl border border-t-0 border-line bg-paper px-2.5 py-2 shadow-[0_10px_24px_-12px_rgb(59_36_23/0.35)] sm:-mb-7 sm:px-4 sm:py-3"
+      className="group relative z-10 -mb-3 flex shrink-0 items-center gap-3 self-start rounded-b-3xl border border-t-0 border-line bg-paper px-2.5 py-2 shadow-[0_14px_30px_-14px_rgb(59_36_23/0.45)] transition hover:shadow-[0_18px_34px_-14px_rgb(59_36_23/0.5)] sm:-mb-8 sm:px-5 sm:py-3"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- logo pequeño y estático */}
-      <img src="/logo-don-simon.webp" alt="" width={56} height={56} className="size-10 rounded-full bg-white ring-1 ring-line sm:size-14" />
+      <img src="/logo-don-simon.webp" alt="" width={56} height={56} className="size-10 rounded-full bg-white ring-2 ring-gold/50 ring-offset-2 ring-offset-paper transition duration-500 group-hover:rotate-[-6deg] sm:size-14" />
       <span className="hidden leading-tight sm:block">
-        <span className="block font-display text-2xl font-semibold">Don Simón</span>
-        <span className="block text-xs text-muted">Empanadas Criollas · Artesanal</span>
+        <span className="block font-display text-[28px] font-bold leading-none">Don Simón</span>
+        <span className="mt-1 block text-xs tracking-wide text-muted">Empanadas Criollas · Artesanal</span>
       </span>
       <span className="sr-only sm:hidden">Don Simón</span>
     </Link>

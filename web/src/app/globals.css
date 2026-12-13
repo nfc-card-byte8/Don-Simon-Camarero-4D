@@ -15,6 +15,10 @@
   --color-warn-soft: #fef3c7;
   --color-info: #1d4ed8;
   --color-info-soft: #dbeafe;
+  --color-gold: #e9a62a;
+  --color-gold-soft: #fdf0c8;
+  --color-ember: #c9473c;
+  --color-ember-soft: #fbe1dc;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 }
@@ -41,6 +45,92 @@ body {
   }
 @utility label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted; }
 @utility chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+
+/* ---------------------------------------------------------------------------
+   Paneles del personal: misma identidad que la carta NFC de Don Simón
+   (crema, tinta marrón, tricolor pastel, Cormorant Garamond + Jost).
+   Solo se aplica dentro de .staff para no tocar la carta del comensal.
+   ------------------------------------------------------------------------- */
+.staff {
+  --color-cream: #fff9ee;
+  --color-paper: #fffdf8;
+  --color-ink: #3b2417;
+  --color-muted: #7b5f4d;
+  --color-line: rgb(59 36 23 / 0.12);
+  --color-brand: #b4491e;
+  --color-brand-dark: #8e3815;
+  --color-brand-soft: #fbe3d2;
+  --color-gold: #e9a62a;
+  --color-gold-soft: #fdf0c8;
+  --color-ember: #c9473c;
+  --color-ember-soft: #fbe1dc;
+  --color-ok: #3f7d4e;
+  --color-ok-soft: #e1efdf;
+  --color-warn: #a4620f;
+  --color-warn-soft: #fdf0c8;
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --shadow-ticket: 0 1px 0 rgb(59 36 23 / 0.04), 0 10px 24px -14px rgb(59 36 23 / 0.35);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgb(251 221 139 / 0.22), transparent 60%),
+    radial-gradient(900px 500px at 110% 0%, rgb(248 201 164 / 0.25), transparent 60%),
+    var(--color-cream);
+  font-family: var(--font-sans);
+}
+
+/* Cormorant trae cifras de estilo antiguo: en importes y mesas queremos cifras alineadas. */
+.staff .font-display { font-variant-numeric: lining-nums tabular-nums; }
+
+/* Borde dentado de comanda impresa, abajo de cada tarjeta de pedido. */
+.ticket-edge {
+  position: relative;
+  margin-bottom: 7px;
+}
+.ticket-edge::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 8px;
+  background:
+    linear-gradient(-45deg, transparent 5px, var(--color-paper) 0) 0 0 / 10px 8px repeat-x,
+    linear-gradient(45deg, transparent 5px, var(--color-paper) 0) 0 0 / 10px 8px repeat-x;
+  filter: drop-shadow(0 2px 1px rgb(59 36 23 / 0.08));
+}
+.perforation {
+  background-image: radial-gradient(circle, rgb(59 36 23 / 0.22) 1px, transparent 1.4px);
+  background-size: 7px 2px;
+  background-repeat: repeat-x;
+  height: 2px;
+}
+
+@keyframes ticket-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ticket-glow {
+  0%, 100% { box-shadow: var(--shadow-ticket), 0 0 0 0 rgb(233 166 42 / 0); }
+  50% { box-shadow: var(--shadow-ticket), 0 0 0 6px rgb(233 166 42 / 0.35); }
+}
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(4px); }
+  40% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+.animate-ticket-in { animation: ticket-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.animate-ticket-glow { animation: ticket-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both, ticket-glow 1.6s ease-in-out 0.3s 4; }
+.animate-float-soft { animation: float-soft 4s ease-in-out infinite; }
+.steam { animation: steam 2.4s ease-out infinite; }
+.steam-2 { animation-delay: 0.8s; }
+.steam-3 { animation-delay: 1.6s; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticket-in, .animate-ticket-glow, .animate-float-soft, .steam { animation: none; }
+}
 
 /* Impresión: sólo se imprime lo marcado como .print-area */
 @media print {
