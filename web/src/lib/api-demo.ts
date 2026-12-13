@@ -116,21 +116,52 @@ function seed(): DB {
 
 // ---------------------------------------------------------------------------
 let cache: DB | null = null;
+let cacheRaw: string | null = null;
+/**
+ * Lee SIEMPRE el estado actual de localStorage (otra pestaña, p. ej. la caja, puede
+ * haberlo cambiado). Solo se reaprovecha el objeto ya parseado si el
+ * texto guardado no ha cambiado. Así ninguna pestaña escribe encima con datos viejos.
+ */
 function load(): DB {
-  if (cache) return cache;
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as DB;
-      if (parsed.v === VERSION) return (cache = parsed);
-    }
+    raw = localStorage.getItem(KEY);
   } catch {}
+  if (cache && raw === cacheRaw) return cache;
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as DB;
+      if (parsed.v === VERSION) {
+        cacheRaw = raw;
+        return (cache = parsed);
+      }
+      if (parsed.v > VERSION && staleTab(parsed.v)) {
+        // Esta pestaña tiene código viejo (se publicó una versión nueva de la demo):
+        // se recarga en vez de machacar los datos nuevos con los de ejemplo antiguos.
+        return (cache = parsed);
+      }
+    } catch {}
+  }
   cache = seed();
   save();
   return cache;
 }
+let reloading = false;
+/** Recarga la pestaña una sola vez por versión (si tras recargar sigue igual, se resiembra). */
+function staleTab(v: number): boolean {
+  if (reloading) return true;
+  if (typeof location === "undefined") return false;
+  const flag = `dsc-demo-reloaded-${v}`;
+  if (sessionStorage.getItem(flag)) return false;
+  sessionStorage.setItem(flag, "1");
+  reloading = true;
+  location.reload();
+  return true;
+}
 function save() {
-  localStorage.setItem(KEY, JSON.stringify(cache));
+  if (!cache || reloading) return; // una pestaña desfasada nunca escribe
+  cacheRaw = JSON.stringify(cache);
+  localStorage.setItem(KEY, cacheRaw);
 }
 
 type Evt = { type: "INSERT" | "UPDATE" | "DELETE"; id: string; status?: OrderStatus; payment_method?: "cash" | "card" };
@@ -141,7 +172,6 @@ function bus(): BroadcastChannel | null {
   if (!channel) {
     channel = new BroadcastChannel("dsc-demo");
     channel.onmessage = (m) => {
-      cache = null; // otra pestaña cambió los datos
       listeners.forEach((l) => l(m.data as Evt));
     };
   }
@@ -156,7 +186,7 @@ window_storage_sync();
 function window_storage_sync() {
   if (typeof window === "undefined") return;
   window.addEventListener("storage", (e) => {
-    if (e.key === KEY) cache = null;
+    if (e.key === KEY) cache = null; // load() ya relee; esto solo libera memoria
   });
 }
 
@@ -280,10 +310,11 @@ export const demoApi: Api = {
     return delay({ client_secret: "demo", amount_cents: o.total_cents });
   },
   async demoPayCard(orderId) {
-    const db = load();
+    if (load().orders.find((x) => x.id === orderId)?.status !== "pending") return;
+    await new Promise((r) => setTimeout(r, 900)); // "Stripe" procesando
+    const db = load(); // releer: otra pestaña puede haber cambiado datos durante la espera
     const o = db.orders.find((x) => x.id === orderId);
     if (!o || o.status !== "pending") return;
-    await new Promise((r) => setTimeout(r, 900)); // "Stripe" procesando
     confirmOrder(db, o, "card");
     save();
     emit(o, "UPDATE");
@@ -583,63 +614,3 @@ export function resetDemo() {
   cache = null;
 }
 
-
-// ---------------------------------------------------------------------------
-// Simulador de clientes (sólo demo): crea pedidos en mesas al azar, paga los de
-// tarjeta tras unos segundos y, si se pide, simula que cocina avisa "listo".
-// ---------------------------------------------------------------------------
-const NOTES = ["sin cebolla", "poco hecho", "sin hielo", "para compartir", "sin gluten si es posible", "bien caliente"];
-
-export async function demoSimulateOrder(): Promise<void> {
-  const db = load();
-  if (!db.settings.ordering_enabled) return;
-  const tables = db.tables.filter((t) => t.active);
-  const products = db.products.filter((p) => p.active && p.available && db.categories.find((c) => c.id === p.category_id)?.active);
-  if (!tables.length || !products.length) return;
-  const t = tables[Math.floor(Math.random() * tables.length)];
-  const n = 1 + Math.floor(Math.random() * 4);
-  const items = Array.from({ length: n }, () => ({
-    product_id: products[Math.floor(Math.random() * products.length)].id,
-    quantity: Math.random() < 0.7 ? 1 : 2 + Math.floor(Math.random() * 3),
-    notes: Math.random() < 0.15 ? NOTES[Math.floor(Math.random() * NOTES.length)] : "",
-  }));
-  const method = Math.random() < 0.5 ? "cash" : "card";
-  try {
-    const { order_id } = await demoApi.createOrder(t.token, method, items, Math.random() < 0.08 ? "Tenemos prisa, por favor" : "");
-    // 9 de cada 10 clientes con tarjeta pagan en 5-20 s; el resto abandona (caduca).
-    if (method === "card" && Math.random() < 0.9) {
-      setTimeout(() => demoApi.demoPayCard?.(order_id), 5000 + Math.random() * 15000);
-    }
-  } catch {
-    // p. ej. TOO_MANY_PENDING_ORDERS en esa mesa: se ignora
-  }
-}
-
-/** Tareas periódicas del simulador: cocina automática y caducidad de pedidos con tarjeta. */
-export function demoSimulatorTick(opts: { kitchen: boolean }) {
-  cache = null;
-  const db = load();
-  const now = Date.now();
-  const changed: Order[] = [];
-  for (const o of db.orders) {
-    if (o.status === "pending" && o.payment_method === "card" && now - +new Date(o.created_at) > db.settings.card_order_ttl_minutes * 60000) {
-      o.status = "cancelled";
-      o.cancelled_at = nowISO();
-      o.cancel_reason = "Pago con tarjeta no completado (caducado)";
-      changed.push(o);
-    }
-    // Cocina tarda entre 2 y 5 minutos desde el cobro.
-    if (opts.kitchen && o.status === "confirmed" && o.confirmed_at) {
-      const due = 120000 + (parseInt(o.id.slice(0, 2), 16) / 255) * 180000;
-      if (now - +new Date(o.confirmed_at) > due) {
-        o.status = "ready";
-        o.ready_at = nowISO();
-        changed.push(o);
-      }
-    }
-  }
-  if (changed.length) {
-    save();
-    changed.forEach((o) => emit(o, "UPDATE"));
-  }
-}
