@@ -22,7 +22,7 @@ interface DB {
   payments: Payment[];
   print_jobs: PrintJob[];
   counters: Record<string, number>;
-  staff: (StaffMember & { email: string })[];
+  staff: (StaffMember & { email: string; secret?: string })[];
 }
 
 const KEY = "dsc-demo-db";
@@ -210,6 +210,50 @@ function requireRole(...roles: StaffRole[]) {
 }
 const authListeners = new Set<() => void>();
 
+// ---------------- Acceso con clave / PIN (demo) ----------------
+/** Claves de ejemplo de la demo (se enseñan en /login). Las altas nuevas guardan la suya. */
+const DEMO_SECRETS: Record<string, string> = { "demo-admin": "admin123", "demo-owner": "dueno123", "demo-cashier": "1111" };
+const ATTEMPTS_KEY = "dsc-demo-attempts";
+type DemoStaff = DB["staff"][number];
+function secretOf(s: DemoStaff): string | undefined {
+  return s.secret ?? DEMO_SECRETS[s.user_id];
+}
+/** Mismo bloqueo que verify_staff_secret: 4 fallos libres; desde el 5º, 30 s, 1 min, 2 min… hasta 1 h. */
+function attempt(key: string, ok: boolean): number {
+  let all: Record<string, { f: number; until: number }> = {};
+  try { all = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) ?? "{}"); } catch {}
+  const a = all[key] ?? { f: 0, until: 0 };
+  if (a.until > Date.now()) return Math.ceil((a.until - Date.now()) / 1000);
+  if (ok) {
+    delete all[key];
+  } else {
+    a.f += 1;
+    a.until = a.f >= 5 ? Date.now() + Math.min(30_000 * 2 ** (a.f - 5), 3_600_000) : 0;
+    all[key] = a;
+  }
+  localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(all));
+  return ok ? 0 : a.until ? Math.ceil((a.until - Date.now()) / 1000) : 0;
+}
+function clearAttempts(key: string) {
+  try {
+    const all = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) ?? "{}");
+    delete all[key];
+    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(all));
+  } catch {}
+}
+function checkSecretFormat(r: StaffRole, secret: string) {
+  if (r === "cashier" ? !/^[0-9]{4,8}$/.test(secret) : secret.length < 6 || secret.length > 72) {
+    throw new Error(r === "cashier" ? "El PIN debe tener entre 4 y 8 cifras" : "La clave debe tener al menos 6 caracteres");
+  }
+}
+function storeSecret(db: DB, s: DemoStaff, secret: string) {
+  checkSecretFormat(s.role, secret);
+  if (s.role === "cashier" && db.staff.some((x) => x.user_id !== s.user_id && x.role === "cashier" && x.active && secretOf(x) === secret)) {
+    throw new Error("Ese PIN ya lo usa otro camarero");
+  }
+  s.secret = secret;
+}
+
 function confirmOrder(db: DB, o: Order, method: "cash" | "card") {
   const date = madridDate(new Date());
   const n = (db.counters[date] = (db.counters[date] ?? 0) + 1);
@@ -324,17 +368,35 @@ export const demoApi: Api = {
   async getSession() {
     return session();
   },
-  async signIn(email) {
-    const s = load().staff.find((x) => x.email === email.trim().toLowerCase() && x.active);
-    if (!s) throw new Error("En la demo usa los botones de acceso rápido");
-    return demoApi.demoSignIn!(s.role);
+  async listLoginStaff() {
+    return delay(
+      load().staff.filter((s) => s.role === "cashier" && s.active && secretOf(s))
+        .map((s) => ({ user_id: s.user_id, full_name: s.full_name }))
+        .sort((a, b) => a.full_name.localeCompare(b.full_name)),
+      40,
+    );
   },
-  async demoSignIn(r) {
-    const s = load().staff.find((x) => x.role === r)!;
-    const sess: Session = { userId: s.user_id, email: s.email, role: s.role, name: s.full_name };
+  async staffLogin(kind, secret, userId) {
+    await delay(null, 250);
+    const key = kind === "cashier" ? `staff:${userId}` : `role:${kind}`;
+    const s = load().staff.find((x) => x.active && x.role === kind && (kind !== "cashier" || x.user_id === userId) && secretOf(x) === secret);
+    const locked = attempt(key, !!s);
+    const what = kind === "cashier" ? "PIN incorrecto" : "Clave incorrecta";
+    if (locked > 0) throw new Error(`${what}. Demasiados intentos: espera ${locked < 60 ? `${locked} segundos` : `${Math.ceil(locked / 60)} minutos`}.`);
+    if (!s) throw new Error(what);
+    const sess: Session = { userId: s.user_id, email: null, role: s.role, name: s.full_name };
     localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
     authListeners.forEach((l) => l());
     return sess;
+  },
+  demoKeys() {
+    const staff = load().staff.filter((s) => s.active);
+    const first = (r: StaffRole) => staff.map((s) => (s.role === r ? secretOf(s) : undefined)).find(Boolean) ?? "";
+    return {
+      admin: first("admin"),
+      owner: first("owner"),
+      cashiers: staff.filter((s) => s.role === "cashier" && secretOf(s)).map((s) => ({ name: s.full_name, pin: secretOf(s)! })),
+    };
   },
   async signOut() {
     localStorage.removeItem(SESSION_KEY);
@@ -501,13 +563,15 @@ export const demoApi: Api = {
   },
   async listStaff() {
     requireRole("owner", "admin");
-    return delay(load().staff.map((s) => ({ user_id: s.user_id, full_name: s.full_name, role: s.role, active: s.active, created_at: s.created_at })), 40);
+    return delay(load().staff.map((s) => ({ user_id: s.user_id, full_name: s.full_name, role: s.role, active: s.active, created_at: s.created_at, has_secret: !!secretOf(s) })), 40);
   },
   async createStaff(s) {
     requireRole("owner", "admin");
     if (role() === "owner" && s.role !== "cashier") throw new Error("El dueño sólo puede dar de alta cajeros");
     const db = load();
-    db.staff.push({ user_id: uid(), full_name: s.full_name, role: s.role, active: true, created_at: nowISO(), email: s.email.toLowerCase() });
+    const row: DemoStaff = { user_id: uid(), full_name: s.full_name.trim(), role: s.role, active: true, created_at: nowISO(), email: "" };
+    storeSecret(db, row, s.secret);
+    db.staff.push(row);
     save();
   },
   async updateStaff(userId, patch) {
@@ -517,6 +581,17 @@ export const demoApi: Api = {
     if (role() === "owner" && (s.role !== "cashier" || (patch.role && patch.role !== "cashier"))) throw new Error("FORBIDDEN");
     Object.assign(s, patch);
     save();
+  },
+  async setStaffSecret(userId, secret) {
+    requireRole("owner", "admin");
+    const db = load();
+    const s = db.staff.find((x) => x.user_id === userId);
+    if (!s) throw new Error("NOT_FOUND");
+    const me = session();
+    if (role() === "owner" && s.role !== "cashier" && s.user_id !== me?.userId) throw new Error("FORBIDDEN");
+    storeSecret(db, s, secret);
+    save();
+    clearAttempts(s.role === "cashier" ? `staff:${userId}` : `role:${s.role}`);
   },
 
   // ---------------- Informes ----------------

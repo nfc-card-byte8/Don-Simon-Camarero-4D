@@ -112,15 +112,25 @@ Ejemplo: `supabase.from('report_daily').select('*').gte('service_date','2026-12-
 supabase link --project-ref <ref>
 supabase db push            # aplica las migraciones
 ```
-Crear el primer admin: registrar el usuario en Auth y después, en el SQL editor:
-```sql
-insert into staff_profiles (user_id, full_name, role) values ('<uuid de auth.users>', 'Nombre', 'admin');
-```
+Crear el primer admin (sin correo): en Vercel poner `ADMIN_INITIAL_KEY=<clave de 6+ caracteres>`,
+entrar en `/login` → Administrador con esa clave (crea la cuenta) y, ya dentro, cambiarla en el panel.
+Mientras exista un administrador, esa variable se ignora; se puede borrar.
+
+## Acceso del personal sin correo (migración `20261213000100_staff_access.sql`)
+
+- Administrador y dueño entran con **su clave** (6+ caracteres). El camarero **elige su nombre** en `/login` y teclea **su PIN** (4–8 cifras, distinto para cada camarero activo).
+- Claves y PIN en `staff_secrets` con bcrypt (`pgcrypto`). La tabla no es legible por anon/authenticated.
+- `set_staff_secret(user_id, secret)`: admin cambia cualquiera; dueño la suya y la de camareros; camarero ninguna. También service_role y el SQL editor.
+- `verify_staff_secret(kind, user_id, secret)` (sólo service_role, la llama `/api/acceso`): bloqueo por objetivo (cada camarero, y los roles admin/dueño): 4 fallos libres, desde el 5º bloquea 30 s, 1 min, 2 min… hasta 1 h. Acertar o cambiar la clave pone el contador a cero.
+- `list_login_staff()` (anon): nombres de camareros activos con PIN, para la pantalla de acceso.
+- Por detrás sigue habiendo usuarios de Supabase Auth (RLS usa `auth.uid()`), pero sintéticos: email interno `<uuid>@personal.don-simon.local` que nadie ve y contraseña aleatoria que nadie conoce. `/api/acceso` verifica la clave y abre la sesión generando y canjeando un enlace mágico en el servidor (no se envía ningún correo).
+- Altas: `/api/staff` con `{ full_name, role, secret }`.
+- El agente de impresión puede entrar igual que un camarero (`POST /api/acceso` con `kind: "cashier"`).
 Para imágenes de productos, crear un bucket público `menu` en Storage y guardar la URL en `products.image_url`.
 
 ## Pruebas
 
 `scripts/test-db.sh` levanta un Postgres temporal (15+), simula lo mínimo de Supabase
 (`supabase/tests/supabase_stub.sql`), aplica migraciones + seed y ejecuta
-`supabase/tests/smoke_test.sql`: permisos por rol, cálculo de totales, serie,
+`supabase/tests/smoke_test.sql` y `supabase/tests/staff_access_test.sql` (claves/PIN y bloqueo): permisos por rol, cálculo de totales, serie,
 idempotencia de cobros y webhooks, impresión e informes. No se puede ejecutar como root.

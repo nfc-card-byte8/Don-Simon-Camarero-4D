@@ -19,3 +19,4 @@ for f in "$ROOT"/supabase/migrations/*.sql; do
 done
 "${PSQL[@]}" -f "$ROOT/supabase/seed.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/tests/smoke_test.sql"
+"${PSQL[@]}" -f "$ROOT/supabase/tests/staff_access_test.sql"

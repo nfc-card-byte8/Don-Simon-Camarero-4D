@@ -1,6 +1,6 @@
 import type {
   Allergen, CartLine, Category, DinerOrder, Menu, NewStaff, Order, OrderStatus, PaymentMethod,
-  ClaimedJob, PrintJob, Product, ProductSalesRow, ReportDailyRow, ReportMonthlyRow, ReportOrderRow,
+  ClaimedJob, LoginStaff, PrintJob, Product, ProductSalesRow, ReportDailyRow, ReportMonthlyRow, ReportOrderRow,
   ReportYearlyRow, Settings, StaffMember, StaffRole, TableInfo, TableRow,
 } from "./types";
 
@@ -34,13 +34,16 @@ export interface Api {
   /** Sólo demo: simula que Stripe confirma el pago. */
   demoPayCard?(orderId: string): Promise<void>;
 
-  // ----- Sesión del personal -----
+  // ----- Sesión del personal (sin correo: clave o PIN) -----
   getSession(): Promise<Session | null>;
-  signIn(email: string, password: string): Promise<Session>;
+  /** Camareros que pueden entrar (sólo nombre), para elegir perfil en /login. */
+  listLoginStaff(): Promise<LoginStaff[]>;
+  /** admin/dueño: sólo la clave. Camarero: su user_id de la lista + su PIN. */
+  staffLogin(kind: StaffRole, secret: string, userId?: string): Promise<Session>;
   signOut(): Promise<void>;
   onAuthChange(cb: () => void): () => void;
-  /** Sólo demo: entrar con un rol sin contraseña. */
-  demoSignIn?(role: StaffRole): Promise<Session>;
+  /** Sólo demo: claves de ejemplo para enseñarlas en la pantalla de acceso. */
+  demoKeys?(): { admin: string; owner: string; cashiers: { name: string; pin: string }[] };
 
   // ----- Caja -----
   listOrders(opts: { since?: string; statuses?: OrderStatus[] }): Promise<Order[]>;
@@ -70,6 +73,8 @@ export interface Api {
   listStaff(): Promise<StaffMember[]>;
   createStaff(s: NewStaff): Promise<void>;
   updateStaff(userId: string, patch: Partial<Pick<StaffMember, "full_name" | "role" | "active">>): Promise<void>;
+  /** Cambiar clave/PIN. Admin: de cualquiera. Dueño: la suya y la de camareros. */
+  setStaffSecret(userId: string, secret: string): Promise<void>;
 
   // ----- Informes -----
   reportOrders(from: string, to: string): Promise<ReportOrderRow[]>;
