@@ -9,8 +9,6 @@ import { ErrorBox, Modal, PageHeader, Spinner, StatusChip, Toggle } from "@/comp
 import { isManager, useStaff } from "./StaffShell";
 import { usePrinter } from "./Ticket";
 import { audioUnlocked, onAudioState, paidChime, softChime, unlockAudio } from "@/lib/sound";
-import { IS_DEMO } from "@/lib/config";
-import { DemoSimulator } from "./DemoSimulator";
 
 const madridDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(iso));
 
@@ -209,7 +207,6 @@ export default function Caja() {
           <span className="text-sm">· el aviso sonará hasta confirmar el cobro</span>
         </div>
       )}
-      {IS_DEMO && <DemoSimulator />}
 
       {queue > 0 && !autoPrint && (
         <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-info-soft px-4 py-3 text-info">
