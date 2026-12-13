@@ -71,11 +71,29 @@ body {
   --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-cormorant), Georgia, serif;
   --shadow-ticket: 0 1px 0 rgb(59 36 23 / 0.04), 0 10px 24px -14px rgb(59 36 23 / 0.35);
+  font-family: var(--font-sans);
+}
+/* El fondo va en el body (no en .staff) para que se vea la marca de agua por detrás. */
+body:has(.staff) {
   background:
     radial-gradient(1200px 500px at 10% -10%, rgb(251 221 139 / 0.22), transparent 60%),
     radial-gradient(900px 500px at 110% 0%, rgb(248 201 164 / 0.25), transparent 60%),
-    var(--color-cream);
-  font-family: var(--font-sans);
+    #fff9ee;
+}
+
+/* Marca de agua: sello de Don Simón grande, fijo y centrado, detrás de todo y sin
+   capturar clics. Al estar en z-index -1 queda bajo las tarjetas y textos. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/sello-don-simon-900.webp") center / min(78vmin, 760px) no-repeat;
+  opacity: 0.07;
+}
+@media print {
+  body::before { display: none; }
 }
 
 /* Cormorant trae cifras de estilo antiguo: en importes y mesas queremos cifras alineadas. */

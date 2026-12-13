@@ -2,9 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, type Session } from "@/lib/api";
-import { IS_DEMO } from "@/lib/config";
 import type { LoginStaff, StaffRole } from "@/lib/types";
-import { DemoBanner, ErrorBox, Spinner } from "@/components/ui";
+import { ErrorBox, Spinner } from "@/components/ui";
 
 function home(s: Session): string {
   const next = new URLSearchParams(window.location.search).get("next");
@@ -28,13 +27,10 @@ export default function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const secretRef = useRef<HTMLInputElement>(null);
-  const [keys, setKeys] = useState<ReturnType<NonNullable<typeof api.demoKeys>>>();
 
   useEffect(() => {
     api.getSession().then((s) => s?.role && router.replace(home(s)));
     api.listLoginStaff().then(setStaff).catch((e) => setError((e as Error).message));
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage: sólo en el navegador
-    if (IS_DEMO) setKeys(api.demoKeys?.());
   }, [router]);
 
   function pick(k: StaffRole) {
@@ -62,11 +58,9 @@ export default function LoginForm() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-6 py-12">
-      <div>
-        <p className="text-sm font-semibold uppercase tracking-widest text-brand">Personal</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold">Don Simón</h1>
-      </div>
-      <DemoBanner />
+      <h1 className="sr-only">Acceso del personal · Don Simón</h1>
+      {/* eslint-disable-next-line @next/next/no-img-element -- logo estático */}
+      <img src="/sello-don-simon.webp" alt="Don Simón · Empanadas Criollas" width={192} height={192} className="mx-auto size-44 drop-shadow-[0_8px_16px_rgb(59_36_23/0.25)]" />
 
       <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Tipo de acceso">
         {TABS.map(([k, l]) => (
@@ -149,16 +143,6 @@ export default function LoginForm() {
         </form>
       )}
 
-      {keys && (
-        <div className="card grid gap-1 p-4 text-sm">
-          <p className="font-semibold">Claves de la demo</p>
-          <p>Administrador: <code className="font-mono">{keys.admin}</code></p>
-          <p>Dueño: <code className="font-mono">{keys.owner}</code></p>
-          {keys.cashiers.map((c) => (
-            <p key={c.name}>{c.name}: PIN <code className="font-mono">{c.pin}</code></p>
-          ))}
-        </div>
-      )}
     </main>
   );
 }
