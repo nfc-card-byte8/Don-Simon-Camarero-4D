@@ -63,14 +63,14 @@ pendientes por mesa cada 30 min. Todas las escrituras de pedidos pasan por RPC.
 
 **Comensal (anon)**
 - `get_table(p_token)` → `table_id, number, label, ordering_enabled`. Vacío si el token no vale.
-- `create_order(p_table_token, p_payment_method 'cash'|'card', p_items, p_customer_note?)` → `order_id, total_cents, status`.
+- `create_order(p_table_token, p_payment_method 'cash'|'card', p_items, p_customer_note?, p_customer_name?)` → `order_id, total_cents, status`. Con tarjeta el nombre es obligatorio (`CUSTOMER_NAME_REQUIRED`).
   `p_items = [{"product_id": "...", "quantity": 2, "notes": "sin cebolla"}]`.
   Errores: `ORDERING_DISABLED`, `INVALID_TABLE`, `INVALID_ITEMS`, `PRODUCT_UNAVAILABLE:<id>`, `INVALID_QUANTITY`, `TOO_MANY_PENDING_ORDERS`.
 - `get_order_status(p_order_id, p_table_token)` → estado, serie, total y líneas. El móvil guarda `order_id` en localStorage y consulta cada pocos segundos.
 
 **Caja (authenticated con perfil de personal)**
-- `confirm_cash_payment(p_order_id)` → registra el cobro, asigna serie y encola impresión. Idempotente.
-- `create_counter_order(p_channel, p_payment_method, p_items, p_customer_note?, p_tendered_cents?, p_table_id?)` → pedido
+- `confirm_cash_payment(p_order_id, p_customer_name?)` → nombre obligatorio en pedidos de mesa si el comensal no lo puso; registra el cobro, asigna serie y encola impresión. Idempotente.
+- `create_counter_order(p_channel, p_payment_method, p_items, p_customer_note?, p_tendered_cents?, p_table_id?, p_customer_name?)` → pedido
   formado en la caja para quien no usa el móvil, cobrado en el acto. Devuelve la fila de `orders` ya confirmada (serie + impresión).
   `p_channel`: `'bar'` | `'takeaway'` | `'table'` (este último con `p_table_id`, sale como "Mesa N").
   `p_payment_method`: `'cash'` | `'terminal'` (datáfono del local, no pasa por Stripe). `p_tendered_cents`: entregado en efectivo, opcional.

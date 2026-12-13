@@ -17,6 +17,7 @@ const ES: Record<string, string> = {
   INVALID_CHANNEL: "Elige dónde va el pedido: barra, para llevar o una mesa.",
   INVALID_PAYMENT_METHOD: "Forma de pago no válida.",
   TENDERED_TOO_LOW: "El importe entregado es menor que el total.",
+  CUSTOMER_NAME_REQUIRED: "Escribe el nombre del cliente.",
 };
 const EN: Record<string, string> = {
   ORDERING_DISABLED: "Table ordering is closed right now. Please ask the waiter.",
@@ -29,6 +30,7 @@ const EN: Record<string, string> = {
   ORDER_ALREADY_PAID: "This order is already paid.",
   ORDER_CANCELLED: "This order expired or was cancelled. Please place a new order.",
   AMOUNT_TOO_SMALL: "Minimum card payment is €0.50. Please pay cash.",
+  CUSTOMER_NAME_REQUIRED: "Please enter your name.",
 };
 
 export function errorCode(e: unknown): string {

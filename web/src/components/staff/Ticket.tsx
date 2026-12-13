@@ -10,6 +10,7 @@ export function orderToTicket(o: Order): Ticket {
     channel: o.channel ?? "table",
     table_number: o.table_number,
     table_label: o.table_label,
+    customer_name: o.customer_name ?? null,
     payment_method: o.payment_method,
     total_cents: o.total_cents,
     customer_note: o.customer_note,
@@ -30,6 +31,9 @@ export function TicketView({ ticket, reprint, name = "Don Simón" }: { ticket: T
         <span className="self-end">{time(ticket.confirmed_at)}</span>
       </div>
       {(ticket.channel ?? "table") === "table" && ticket.table_label && <div>{ticket.table_label}</div>}
+      {ticket.customer_name && (
+        <div className="border-b border-dashed border-black py-0.5 text-[16px] font-bold uppercase">CLIENTE: {ticket.customer_name}</div>
+      )}
       <ul className="my-1 border-b border-dashed border-black pb-1">
         {ticket.items.map((i, k) => (
           <li key={k} className="py-0.5">

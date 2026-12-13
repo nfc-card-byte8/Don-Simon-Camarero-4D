@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { CARD_ENABLED } from "@/lib/config";
 import { friendlyError } from "@/lib/errors";
-import { money } from "@/lib/format";
+import { cleanName, money } from "@/lib/format";
 import { pick, useLang, type Lang, type Dict } from "@/lib/i18n";
 import { getMyOrders, rememberOrder, useCart } from "@/lib/diner-store";
 import type { Allergen, Menu, PaymentMethod, Product, TableInfo } from "@/lib/types";
 import { ErrorBox, Loading, Modal, Spinner } from "@/components/ui";
 import { LangSwitch } from "./LangSwitch";
+
+const NAME_KEY = "dsc-diner-name";
 
 export default function DinerMenu({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
@@ -164,8 +166,8 @@ export default function DinerMenu({ params }: { params: Promise<{ token: string 
         cart={cart}
         productsById={productsById}
         total={total}
-        onSubmit={async (method, note) => {
-          const res = await api.createOrder(token, method, cart.lines, note);
+        onSubmit={async (method, note, name) => {
+          const res = await api.createOrder(token, method, cart.lines, note, name);
           rememberOrder(token, res.order_id);
           cart.clear();
           router.push(`/m/${token}/pedido/${res.order_id}`);
@@ -294,20 +296,29 @@ function AllergenFilter(props: { open: boolean; onClose: () => void; allergens: 
 function CartSheet(props: {
   open: boolean; onClose: () => void; t: Dict; lang: Lang; cart: ReturnType<typeof useCart>;
   productsById: Map<string, Product>; total: number;
-  onSubmit: (method: PaymentMethod, note: string) => Promise<void>; onStale: () => Promise<Menu | null>;
+  onSubmit: (method: PaymentMethod, note: string, name: string) => Promise<void>; onStale: () => Promise<Menu | null>;
 }) {
   const { t, lang, cart, productsById } = props;
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [note, setNote] = useState("");
+  const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // El nombre se recuerda en este móvil para el siguiente pedido.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- dato guardado en el navegador, se lee tras montar
+    setName(localStorage.getItem(NAME_KEY) ?? "");
+  }, []);
+  const nameMissing = method === "card" && !cleanName(name);
 
   async function submit() {
-    if (!method) return;
+    if (!method || nameMissing) return;
     setBusy(true);
     setError("");
     try {
-      await props.onSubmit(method, note);
+      const clean = cleanName(name);
+      if (clean) localStorage.setItem(NAME_KEY, clean);
+      await props.onSubmit(method, note, clean);
     } catch (e) {
       setError(friendlyError(e, lang));
       // Si algo se agotó, recargar la carta y quitarlo del carrito.
@@ -359,13 +370,36 @@ function CartSheet(props: {
             </div>
           </div>
 
+          <div>
+            <label htmlFor="customer-name" className="mb-1 block text-sm font-semibold">
+              {t.nameLabel}
+              {method !== "card" && <span className="ml-1 font-normal text-muted">({t.nameOptional})</span>}
+            </label>
+            <input
+              id="customer-name"
+              className={`input ${nameMissing ? "border-brand ring-2 ring-brand/20" : ""}`}
+              placeholder={t.namePlaceholder}
+              autoComplete="given-name"
+              autoCapitalize="words"
+              enterKeyHint="done"
+              maxLength={40}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              aria-invalid={nameMissing}
+              aria-describedby="customer-name-hint"
+            />
+            <p id="customer-name-hint" className={`mt-1 text-xs ${nameMissing ? "font-semibold text-brand" : "text-muted"}`}>
+              {nameMissing ? t.nameRequiredCard : t.nameHint}
+            </p>
+          </div>
+
           <ErrorBox>{error}</ErrorBox>
 
           <div className="flex items-center justify-between border-t border-line pt-3">
             <span className="text-sm text-muted">{t.total} <span className="text-xs">({t.vatIncluded})</span></span>
             <span className="text-xl font-bold">{money(props.total)}</span>
           </div>
-          <button onClick={submit} disabled={!method || busy} className="btn-primary w-full py-4 text-base">
+          <button onClick={submit} disabled={!method || nameMissing || busy} className="btn-primary w-full py-4 text-base">
             {busy ? (<><Spinner className="size-4" /> {t.sending}</>) : t.send}
           </button>
         </div>

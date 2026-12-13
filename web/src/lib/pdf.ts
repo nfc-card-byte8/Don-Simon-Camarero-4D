@@ -1,6 +1,6 @@
 // Generación de PDF en el navegador (sin servidor): comanda individual e informes
 // diario / mensual / anual. jsPDF se carga bajo demanda para no pesar en la carta.
-import { ddmmyyyy, methodLabel, money, MONTHS_ES, placeLabel, time, dateTime } from "./format";
+import { ddmmyyyy, methodLabel, money, MONTHS_ES, placeWithName, time, dateTime } from "./format";
 import type {
   Order, ProductSalesRow, ReportDailyRow, ReportMonthlyRow, ReportOrderRow, ReportTotals, ReportYearlyRow,
 } from "./types";
@@ -87,7 +87,7 @@ function productsTable(doc: Doc, autoTable: AT, rows: ProductSalesRow[], y: numb
 /** Registro de una comanda (A4). */
 export async function pdfOrder(o: Order, restaurant: string) {
   const { doc, autoTable } = await newDoc();
-  header(doc, restaurant, `Comanda ${o.serial ?? ""}`, `${placeLabel(o, true)}${o.created_by ? " (pedido en caja)" : ""} · ${methodEs(o.payment_method)} · ${statusEs[o.status]}`);
+  header(doc, restaurant, `Comanda ${o.serial ?? ""}`, `${placeWithName(o, true)}${o.created_by ? " (pedido en caja)" : ""} · ${methodEs(o.payment_method)} · ${statusEs[o.status]}`);
   autoTable(doc, {
     startY: 40,
     headStyles: { fillColor: BRAND },
@@ -137,12 +137,12 @@ export async function pdfDay(date: string, restaurant: string, day: ReportDailyR
     startY: y + 2,
     headStyles: { fillColor: BRAND },
     styles: { fontSize: 8.5 },
-    head: [["Nº comanda", "Hora", "Origen", "Pago", "Estado", "Uds.", "Base", "IVA", "Total"]],
+    head: [["Nº comanda", "Hora", "Origen", "Cliente", "Pago", "Estado", "Uds.", "Base", "IVA", "Total"]],
     body: orders.map((r) => [
-      r.serial, time(r.confirmed_at), originEs(r), methodEs(r.payment_method), statusEs[r.status],
+      r.serial, time(r.confirmed_at), originEs(r), r.customer_name ?? "", methodEs(r.payment_method), statusEs[r.status],
       String(r.items_count), money(r.net_cents), money(r.vat_cents), money(r.total_cents),
     ]),
-    columnStyles: { 5: { halign: "right" }, 6: { halign: "right" }, 7: { halign: "right" }, 8: { halign: "right" } },
+    columnStyles: { 3: { cellWidth: 26 }, 6: { halign: "right" }, 7: { halign: "right" }, 8: { halign: "right" }, 9: { halign: "right" } },
     didParseCell: (d) => {
       if (d.section === "body" && orders[d.row.index]?.status === "cancelled") d.cell.styles.textColor = [170, 30, 30];
     },

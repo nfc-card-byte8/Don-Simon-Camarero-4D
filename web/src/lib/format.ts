@@ -53,7 +53,20 @@ export function randomToken(bytes = 12): string {
 }
 
 // --- Origen y forma de pago, en palabras de la caja ---
-type Place = { channel?: "table" | "bar" | "takeaway" | null; table_number?: number | null; table_label?: string | null };
+type Place = { channel?: "table" | "bar" | "takeaway" | null; table_number?: number | null; table_label?: string | null; customer_name?: string | null };
+
+/**
+ * Igual que la BD (clean_customer_name): sin caracteres de control, espacios
+ * normalizados, máx. 40 caracteres. Vacío => "".
+ */
+export function cleanName(s: string | null | undefined): string {
+  return (s ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40).trim();
+}
+
+/** "Mesa 1 · Juan", "Barra · Pepe" o sólo el sitio si no hay nombre. */
+export function placeWithName(o: Place, withLabel = false): string {
+  return o.customer_name ? `${placeLabel(o, withLabel)} · ${o.customer_name}` : placeLabel(o, withLabel);
+}
 
 /** "Mesa 3", "Barra" o "Para llevar". */
 export function placeLabel(o: Place, withLabel = false): string {
