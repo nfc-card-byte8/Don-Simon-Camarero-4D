@@ -61,31 +61,70 @@ export function StaffShell({ children, roles }: { children: ReactNode; roles: St
     <Ctx.Provider value={session}>
       <div className="min-h-dvh">
         <header className="no-print sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2">
-            <Link href="/panel" className="font-display text-lg font-semibold">Don Simón</Link>
-            <nav className="flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
+          <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 sm:gap-6">
+            <BrandBadge />
+            <nav className="flex flex-1 gap-1 overflow-x-auto py-3 [scrollbar-width:none]">
               {items.map((n) => (
                 <Link
                   key={n.href}
                   href={n.href}
-                  className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium ${isActive(n.href) ? "bg-ink text-white" : "text-muted hover:bg-black/5"}`}
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${isActive(n.href) ? "bg-ink text-white shadow-sm" : "text-ink/70 hover:bg-black/5 hover:text-ink"}`}
                 >
                   {n.label}
                 </Link>
               ))}
             </nav>
-            <div className="hidden text-right text-xs leading-tight sm:block">
-              <div className="font-semibold">{session.name ?? session.email}</div>
-              <div className="text-muted">{roleName}</div>
+            <div className="hidden items-center gap-2 rounded-xl border border-line bg-paper py-1 pl-1 pr-3 shadow-sm sm:flex">
+              <span aria-hidden className="grid size-8 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand">
+                {initial(session.name ?? session.email)}
+              </span>
+              <div className="text-xs leading-tight">
+                <div className="font-semibold">{session.name ?? session.email}</div>
+                <div className="text-muted">{roleName}</div>
+              </div>
             </div>
-            <button className="btn-ghost px-2 py-1 text-xs" onClick={() => api.signOut().then(() => router.replace("/login"))}>Salir</button>
+            <button className="btn-ghost gap-1.5 px-2 py-1.5 text-xs" onClick={() => api.signOut().then(() => router.replace("/login"))}>
+              <LogoutIcon /> Salir
+            </button>
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-4 py-5">
+        <main className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:pt-12">
           <div className="mb-3"><DemoBanner /></div>
           {children}
         </main>
       </div>
     </Ctx.Provider>
+  );
+}
+
+/** Logo en tarjeta que "cuelga" de la cabecera, como en la carta NFC. */
+function BrandBadge() {
+  return (
+    <Link
+      href="/panel"
+      className="relative z-10 -mb-3 flex shrink-0 items-center gap-3 self-start rounded-b-2xl border border-t-0 border-line bg-paper px-2.5 py-2 shadow-[0_10px_24px_-12px_rgb(59_36_23/0.35)] sm:-mb-7 sm:px-4 sm:py-3"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- logo pequeño y estático */}
+      <img src="/logo-don-simon.webp" alt="" width={56} height={56} className="size-10 rounded-full bg-white ring-1 ring-line sm:size-14" />
+      <span className="hidden leading-tight sm:block">
+        <span className="block font-display text-2xl font-semibold">Don Simón</span>
+        <span className="block text-xs text-muted">Empanadas Criollas · Artesanal</span>
+      </span>
+      <span className="sr-only sm:hidden">Don Simón</span>
+    </Link>
+  );
+}
+
+function initial(name: string | null | undefined) {
+  return (name ?? "?").trim().charAt(0).toUpperCase() || "?";
+}
+
+function LogoutIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="m16 17 5-5-5-5" />
+      <path d="M21 12H9" />
+    </svg>
   );
 }
