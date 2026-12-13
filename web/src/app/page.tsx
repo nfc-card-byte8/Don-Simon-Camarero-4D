@@ -29,7 +29,7 @@ function DemoLinks() {
       <p className="mt-1 text-muted">Abre la mesa en una pestaña y la caja en otra para ver los pedidos llegar en directo.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Link href="/m/demo-mesa-3" className="btn-primary">Mesa 3 (cliente)</Link>
-        <Link href="/login" className="btn-secondary">Caja / dueño</Link>
+        <Link href="/login" className="btn-secondary">Caja / administrador</Link>
       </div>
     </div>
   );

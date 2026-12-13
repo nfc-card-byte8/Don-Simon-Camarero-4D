@@ -54,7 +54,7 @@ export function StaffShell({ children, roles }: { children: ReactNode; roles: St
   }
 
   const items = NAV.filter((n) => n.roles.includes(session.role!));
-  const roleName = { admin: "Administrador", owner: "Dueño", cashier: "Caja" }[session.role];
+  const roleName = { admin: "Soporte técnico", owner: "Administrador", cashier: "Caja" }[session.role];
   const isActive = (href: string) => (href === "/panel" || href === "/admin" ? pathname === href : pathname.startsWith(href));
 
   return (

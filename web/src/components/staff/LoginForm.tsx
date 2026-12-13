@@ -11,12 +11,12 @@ function home(s: Session): string {
   return s.role === "admin" ? "/admin" : "/panel";
 }
 
-const TABS: [StaffRole, string][] = [["cashier", "Camarero"], ["owner", "Dueño"], ["admin", "Administrador"]];
+const TABS: [StaffRole, string][] = [["cashier", "Camarero"], ["owner", "Administrador"], ["admin", "Soporte técnico"]];
 
 /**
  * Acceso del personal SIN correo:
  *  · Camarero: elige su nombre y teclea su PIN.
- *  · Dueño / Administrador: sólo su clave.
+ *  · Administrador (rol owner) / Soporte técnico (rol admin): sólo su clave.
  */
 export default function LoginForm() {
   const router = useRouter();
@@ -80,7 +80,7 @@ export default function LoginForm() {
         <div className="card grid gap-2 p-4">
           <p className="text-sm font-semibold">¿Quién eres?</p>
           {!staff ? <Spinner /> : staff.length === 0 ? (
-            <p className="text-sm text-muted">Aún no hay camareros con PIN. El dueño los da de alta en Ajustes → Personal.</p>
+            <p className="text-sm text-muted">Aún no hay camareros con PIN. El administrador los da de alta en Ajustes → Personal.</p>
           ) : staff.map((s) => (
             <button key={s.user_id} className="btn-secondary justify-start" onClick={() => { setWho(s); setError(""); }}>
               {s.full_name}
@@ -103,7 +103,7 @@ export default function LoginForm() {
             </div>
           )}
           <div>
-            <label className="label" htmlFor="secret">{kind === "cashier" ? "Tu PIN" : kind === "owner" ? "Clave del dueño" : "Clave de administrador"}</label>
+            <label className="label" htmlFor="secret">{kind === "cashier" ? "Tu PIN" : kind === "owner" ? "Clave de administrador" : "Clave de soporte técnico"}</label>
             <input
               id="secret"
               ref={secretRef}

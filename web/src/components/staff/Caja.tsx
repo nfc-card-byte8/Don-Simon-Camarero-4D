@@ -566,7 +566,7 @@ function OrderingSwitch({ settings, canEdit, onChange }: { settings: Settings | 
   if (!settings) return null;
   const on = settings.ordering_enabled;
   return (
-    <label className={`${PILL} ${canEdit ? "cursor-pointer" : ""}`} title={canEdit ? "" : "Sólo el dueño puede cambiarlo"}>
+    <label className={`${PILL} ${canEdit ? "cursor-pointer" : ""}`} title={canEdit ? "" : "Sólo el administrador puede cambiarlo"}>
       <Toggle
         checked={on}
         disabled={!canEdit}

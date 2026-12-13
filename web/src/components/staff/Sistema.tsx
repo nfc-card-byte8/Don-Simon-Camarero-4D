@@ -38,7 +38,7 @@ export default function Sistema() {
 
   return (
     <div>
-      <PageHeader title="Administración · Sistema" actions={<button className="btn-secondary" onClick={load}>Actualizar</button>} />
+      <PageHeader title="Soporte técnico · Sistema" actions={<button className="btn-secondary" onClick={load}>Actualizar</button>} />
       <ErrorBox>{error}</ErrorBox>
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="card h-fit p-4">

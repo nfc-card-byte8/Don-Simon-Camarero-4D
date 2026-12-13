@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui";
 export default function Page() {
   return (
     <div>
-      <PageHeader title="Administración · Personal" subtitle="Panel interno para nosotros. Altas de dueño, cajeros y otros administradores." />
+      <PageHeader title="Soporte técnico · Personal" subtitle="Panel interno para nosotros. Altas de administrador, cajeros y otras cuentas de soporte técnico." />
       <StaffManager roles={["cashier", "owner", "admin"]} />
     </div>
   );
