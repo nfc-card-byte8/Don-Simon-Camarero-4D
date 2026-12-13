@@ -98,6 +98,7 @@ rechazada) el mismo PaymentIntent sirve para reintentar.
 | Qué panel mostrar | `rpc('current_staff_role')` → `admin` \| `owner` \| `cashier` \| `null` |
 | Lista de pedidos en vivo | `from('orders').select('*, order_items(*), tables(number,label)')` + Realtime en `orders` |
 | **Cobrar efectivo** | `rpc('confirm_cash_payment', { p_order_id })` → asigna serie y encola la comanda. Idempotente. |
+| **Nuevo pedido en caja** | `rpc('create_counter_order', { p_channel: 'bar'\|'takeaway'\|'table', p_payment_method: 'cash'\|'terminal', p_items, p_customer_note, p_tendered_cents, p_table_id })` → pedido ya cobrado y numerado (barra, para llevar o mesa N; efectivo o datáfono). |
 | Cocina avisa / llevado a mesa | `rpc('set_order_status', { p_order_id, p_status: 'ready' \| 'served' })` |
 | Anular | `rpc('cancel_order', { p_order_id, p_reason })` (cajero sólo `pending`; dueño/admin también cobrados) |
 | Reimprimir | `rpc('request_reprint', { p_order_id })` |

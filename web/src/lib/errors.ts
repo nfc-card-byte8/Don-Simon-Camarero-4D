@@ -14,6 +14,9 @@ const ES: Record<string, string> = {
   ORDER_ALREADY_PAID: "Este pedido ya está pagado.",
   ORDER_CANCELLED: "Este pedido caducó o se anuló. Haz un pedido nuevo.",
   AMOUNT_TOO_SMALL: "El importe mínimo para pagar con tarjeta es 0,50 €. Paga en efectivo.",
+  INVALID_CHANNEL: "Elige dónde va el pedido: barra, para llevar o una mesa.",
+  INVALID_PAYMENT_METHOD: "Forma de pago no válida.",
+  TENDERED_TOO_LOW: "El importe entregado es menor que el total.",
 };
 const EN: Record<string, string> = {
   ORDERING_DISABLED: "Table ordering is closed right now. Please ask the waiter.",

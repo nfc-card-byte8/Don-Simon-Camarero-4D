@@ -3,7 +3,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
-import { dateTime, money } from "@/lib/format";
+import { dateTime, methodLabel, money, placeLabel } from "@/lib/format";
 import { pdfOrder } from "@/lib/pdf";
 import type { Order } from "@/lib/types";
 import { ErrorBox, Loading, PageHeader, StatusChip } from "@/components/ui";
@@ -29,7 +29,7 @@ export default function Comanda({ params }: { params: Promise<{ id: string }> })
     <div>
       <PageHeader
         title={`Comanda ${order.serial ?? "(sin cobrar)"}`}
-        subtitle={<>Mesa {order.table_number} · {money(order.total_cents)} · <StatusChip status={order.status} /></>}
+        subtitle={<>{placeLabel(order, true)} · {methodLabel(order.payment_method)} · {money(order.total_cents)} · <StatusChip status={order.status} /></>}
         actions={
           <>
             <Link href="/panel" className="btn-ghost">← Caja</Link>

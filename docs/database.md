@@ -70,6 +70,12 @@ pendientes por mesa cada 30 min. Todas las escrituras de pedidos pasan por RPC.
 
 **Caja (authenticated con perfil de personal)**
 - `confirm_cash_payment(p_order_id)` → registra el cobro, asigna serie y encola impresión. Idempotente.
+- `create_counter_order(p_channel, p_payment_method, p_items, p_customer_note?, p_tendered_cents?, p_table_id?)` → pedido
+  formado en la caja para quien no usa el móvil, cobrado en el acto. Devuelve la fila de `orders` ya confirmada (serie + impresión).
+  `p_channel`: `'bar'` | `'takeaway'` | `'table'` (este último con `p_table_id`, sale como "Mesa N").
+  `p_payment_method`: `'cash'` | `'terminal'` (datáfono del local, no pasa por Stripe). `p_tendered_cents`: entregado en efectivo, opcional.
+  Errores: `INVALID_CHANNEL`, `INVALID_TABLE`, `INVALID_PAYMENT_METHOD`, `INVALID_ITEMS`, `PRODUCT_UNAVAILABLE:<id>`, `INVALID_QUANTITY`, `TENDERED_TOO_LOW`.
+  No depende de "Pedidos abiertos" (ese interruptor sólo cierra las mesas). Guarda quién lo creó en `orders.created_by`.
 - `set_order_status(p_order_id, 'ready'|'served')`
 - `cancel_order(p_order_id, p_reason?)`
 - `request_reprint(p_order_id)`
@@ -99,8 +105,10 @@ La caja se suscribe a `orders`:
 
 Sólo personal. Ventas = `confirmed`, `ready`, `served`; lo anulado tras cobrar va aparte.
 
-- `report_orders` — una fila por comanda numerada (serie, mesa, método, total, neto, IVA, tiempos, cajero).
-- `report_daily` — por `service_date`: nº comandas, total, neto, IVA, efectivo, tarjeta, ticket medio, anulados, primer/último número.
+- `report_orders` — una fila por comanda numerada (serie, mesa, método, total, neto, IVA, tiempos, cajero, `channel`, `from_till`).
+  `table_number` es null en barra / para llevar.
+- `report_daily` — por `service_date`: nº comandas, total, neto, IVA, efectivo (`cash_cents`), tarjeta online Stripe (`card_cents`),
+  datáfono (`terminal_cents`), por origen (`table_cents`, `bar_cents`, `takeaway_cents`), ticket medio, anulados, primer/último número.
 - `report_monthly` (`month` = día 1 del mes) y `report_yearly` (`year`).
 - `report_product_sales_daily` — unidades e importe por producto y día.
 

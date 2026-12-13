@@ -3,11 +3,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
-import { minutesAgo, money, time, todayISO } from "@/lib/format";
+import { methodLabel, minutesAgo, money, placeBadge, placeLabel, time, todayISO } from "@/lib/format";
 import type { Order, Settings } from "@/lib/types";
 import { ErrorBox, Modal, Spinner, StatusChip, Toggle } from "@/components/ui";
 import { isManager, useStaff } from "./StaffShell";
 import { usePrinter } from "./Ticket";
+import NuevoPedido, { TerminalIcon } from "./NuevoPedido";
 import { audioUnlocked, onAudioState, paidChime, softChime, unlockAudio } from "@/lib/sound";
 
 const madridDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(iso));
@@ -37,6 +38,7 @@ export default function Caja() {
   const [autoPrint, setAutoPrint] = usePref("dsc-autoprint", false);
   const [cancelling, setCancelling] = useState<Order | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [newOrder, setNewOrder] = useState(false);
   const printer = usePrinter(settings?.name);
   const printFn = printer.print;
   const printingRef = useRef(false);
@@ -89,7 +91,7 @@ export default function Caja() {
     api.getSettings().then(setSettings).catch(() => {});
     let timer: ReturnType<typeof setTimeout> | null = null;
     const unsub = api.subscribeOrders((e) => {
-      const isNewCash = e.type === "INSERT" && e.payment_method === "cash";
+      const isNewCash = e.type === "INSERT" && e.payment_method === "cash" && e.status !== "confirmed";
       const isPaidCard = e.type === "UPDATE" && e.status === "confirmed" && e.payment_method === "card";
       if (isNewCash || isPaidCard) {
         if (soundRef.current && isPaidCard) paidChime(); // el efectivo suena en bucle (ver abajo)
@@ -189,7 +191,15 @@ export default function Caja() {
             {paidToday.length > 0 && <> · Ticket medio: <span className="tabular-nums">{money(avgTicket)}</span></>}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+            <button
+              className="btn-primary order-first gap-2 rounded-full px-5 py-2.5 text-base shadow-md sm:order-last"
+              onClick={() => setNewOrder(true)}
+              title="Para quien pide en la barra, se lo lleva o se sienta sin usar el móvil"
+            >
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+              Nuevo pedido
+            </button>
             <OrderingSwitch settings={settings} canEdit={isManager(staff.role)} onChange={setSettings} />
             <label className={`${PILL} cursor-pointer`}>
               <Toggle checked={sound} onChange={setSound} label="Sonido" /> Sonido
@@ -264,7 +274,9 @@ export default function Caja() {
           <Column title="Listo para llevar" count={groups.ready.length} tone="ready">
             {groups.ready.map((o) => (
               <OrderCard key={o.id} o={o} tone="ready">
-                <button className="btn-primary" onClick={() => act(() => api.setOrderStatus(o.id, "served"))}>Servido en mesa</button>
+                <button className="btn-primary" onClick={() => act(() => api.setOrderStatus(o.id, "served"))}>
+                  {o.channel === "takeaway" ? "Entregado al cliente" : o.channel === "bar" ? "Servido en barra" : "Servido en mesa"}
+                </button>
               </OrderCard>
             ))}
             {!groups.ready.length && (
@@ -290,7 +302,7 @@ export default function Caja() {
             {groups.history.map((o) => (
               <li key={o.id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm transition hover:bg-cream ${o.status === "cancelled" ? "text-muted" : ""}`}>
                 <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-full font-display text-lg font-bold ${o.status === "cancelled" ? "bg-black/5" : "bg-gold-soft text-ink"}`}>
-                  {o.table_number}
+                  {placeBadge(o)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">
@@ -298,7 +310,7 @@ export default function Caja() {
                     {o.status === "cancelled" && <span className="ml-2"><StatusChip status="cancelled" label="Anulado" /></span>}
                   </div>
                   <div className="text-xs text-muted">
-                    Mesa {o.table_number}{o.table_label ? ` (${o.table_label})` : ""} · {o.payment_method === "cash" ? "Efectivo" : "Tarjeta"}
+                    {placeLabel(o, true)} · {methodLabel(o.payment_method)}{o.created_by ? " · pedido en caja" : ""}
                   </div>
                 </div>
                 <span className="flex gap-1">
@@ -314,6 +326,16 @@ export default function Caja() {
           </ul>
         </div>
       </section>
+
+      <NuevoPedido
+        open={newOrder}
+        onClose={() => setNewOrder(false)}
+        onCreated={(o) => {
+          setFlash((f) => new Set(f).add(o.id));
+          setTimeout(() => setFlash((f) => { const n = new Set(f); n.delete(o.id); return n; }), 8000);
+          load().then(printQueue);
+        }}
+      />
 
       <CancelModal
         order={cancelling}
@@ -459,12 +481,12 @@ function OrderCard({ o, tone, children, flash, compact }: { o: Order; tone: Tone
     >
       <header className="flex items-center gap-3 px-4 pt-4">
         <span className={`grid size-12 shrink-0 place-items-center rounded-full font-display text-2xl font-bold leading-none ring-2 ${t.badge}`} aria-hidden>
-          {o.table_number}
+          {placeBadge(o)}
         </span>
         <div className="min-w-0 flex-1">
-          <div className="font-display text-2xl font-semibold leading-none">Mesa {o.table_number}</div>
+          <div className="font-display text-2xl font-semibold leading-none">{placeLabel(o)}</div>
           <div className="mt-1 truncate text-xs text-muted">
-            {o.table_label ? `${o.table_label} · ` : ""}{time(o.created_at)}
+            {o.created_by ? "Pedido en caja · " : ""}{o.channel === "table" && o.table_label ? `${o.table_label} · ` : ""}{time(o.created_at)}
             {o.serial && (
               <> · <Link href={`/panel/comanda/${o.id}`} className="font-medium tabular-nums text-ink underline-offset-2 hover:underline">{o.serial}</Link></>
             )}
@@ -492,8 +514,8 @@ function OrderCard({ o, tone, children, flash, compact }: { o: Order; tone: Tone
       )}
       <div className="flex items-center justify-between gap-2 px-4 pt-3 text-sm">
         <span className="inline-flex items-center gap-1.5 text-muted">
-          {o.payment_method === "cash" ? <CashIcon /> : <CardIcon />}
-          {o.payment_method === "cash" ? "Efectivo" : o.status === "pending" ? "Tarjeta, sin pagar" : "Tarjeta, pagado"}
+          {o.payment_method === "cash" ? <CashIcon /> : o.payment_method === "terminal" ? <TerminalIcon /> : <CardIcon />}
+          {o.payment_method === "cash" ? "Efectivo" : o.payment_method === "terminal" ? "Datáfono" : o.status === "pending" ? "Tarjeta, sin pagar" : "Tarjeta, pagado"}
           {!compact && <span className="text-xs">({units} {units === 1 ? "ud." : "uds."})</span>}
         </span>
         <strong className="font-display text-2xl font-bold tabular-nums">{money(o.total_cents)}</strong>
@@ -562,13 +584,13 @@ function OrderingSwitch({ settings, canEdit, onChange }: { settings: Settings | 
 function CancelModal({ order, onClose, onConfirm }: { order: Order | null; onClose: () => void; onConfirm: (reason: string) => Promise<void> }) {
   const [reason, setReason] = useState("");
   return (
-    <Modal open={!!order} onClose={onClose} title={order ? `Anular pedido · Mesa ${order.table_number}` : ""}>
+    <Modal open={!!order} onClose={onClose} title={order ? `Anular pedido · ${placeLabel(order)}` : ""}>
       {order && (
         <div className="space-y-3">
           <p className="text-sm text-muted">
             {order.status === "pending"
               ? "El pedido no se ha cobrado. Se anulará y no pasará a cocina."
-              : `Pedido ya cobrado (${order.serial}). Conserva su número y queda como anulado en los informes.${order.payment_method === "card" ? " El reembolso de la tarjeta se hace aparte en Stripe." : ""}`}
+              : `Pedido ya cobrado (${order.serial}). Conserva su número y queda como anulado en los informes.${order.payment_method === "card" ? " El reembolso de la tarjeta se hace aparte en Stripe." : order.payment_method === "terminal" ? " La devolución se hace aparte en el datáfono." : ""}`}
           </p>
           <input className="input" placeholder="Motivo (opcional)" value={reason} onChange={(e) => setReason(e.target.value)} />
           <div className="flex justify-end gap-2">
