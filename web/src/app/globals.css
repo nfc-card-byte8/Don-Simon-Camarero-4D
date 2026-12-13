@@ -98,6 +98,9 @@ body::after {
   mix-blend-mode: multiply;
 }
 body[data-watermark="off"]::after { display: none; }
+/* Con un diálogo o una confirmación abiertos ([data-overlay]) se quita: la ventana va en
+   blanco liso para que resalte. */
+body:has([data-overlay])::after { display: none; }
 @media print {
   body::after { display: none; }
 }
