@@ -170,22 +170,32 @@ export default function Caja() {
     }
   }
 
-  const sales = groups.history.filter((o) => o.status === "served").reduce((s, o) => s + o.total_cents, 0)
-    + [...groups.kitchen, ...groups.ready].reduce((s, o) => s + o.total_cents, 0);
+  // Cobrado hoy = servidos de hoy + lo que ya está en cocina o listo (ya pagado).
+  const paidToday = [...groups.history.filter((o) => o.status === "served"), ...groups.kitchen, ...groups.ready];
+  const sales = paidToday.reduce((s, o) => s + o.total_cents, 0);
+  const avgTicket = paidToday.length ? Math.round(sales / paidToday.length) : 0;
 
   return (
     <div>
       {printer.node}
       <PageHeader
         title="Caja"
-        subtitle={<>Hoy: <strong>{money(sales)}</strong> cobrado</>}
+        subtitle={
+          <>
+            <p className="text-base text-ink/80">Hoy: <strong className="text-brand">{money(sales)}</strong> cobrado</p>
+            <p className="mt-0.5 text-xs">
+              {paidToday.length === 1 ? "1 pedido hoy" : `${paidToday.length} pedidos hoy`}
+              {paidToday.length > 0 && <> · Ticket medio: {money(avgTicket)}</>}
+            </p>
+          </>
+        }
         actions={
           <>
             <OrderingSwitch settings={settings} canEdit={isManager(staff.role)} onChange={setSettings} />
-            <label className="btn-secondary cursor-pointer gap-2 py-1.5">
+            <label className={`${PILL} cursor-pointer`}>
               <Toggle checked={sound} onChange={setSound} label="Sonido" /> Sonido
             </label>
-            <label className="btn-secondary cursor-pointer gap-2 py-1.5" title="Con Chrome en modo --kiosk-printing imprime sin diálogo">
+            <label className={`${PILL} cursor-pointer`} title="Con Chrome en modo --kiosk-printing imprime sin diálogo">
               <Toggle checked={autoPrint} onChange={setAutoPrint} label="Impresión automática" /> Auto-imprimir
             </label>
           </>
@@ -236,7 +246,9 @@ export default function Caja() {
                 ))}
               </div>
             )}
-            {!groups.cash.length && !groups.cardWaiting.length && <Empty>Sin pedidos por cobrar</Empty>}
+            {!groups.cash.length && !groups.cardWaiting.length && (
+              <Empty icon={<RegisterIcon />} title="Sin pedidos por cobrar" hint="Los pedidos en efectivo aparecerán aquí" />
+            )}
           </Column>
 
           <Column title="En cocina" count={groups.kitchen.length} tone="info">
@@ -246,7 +258,9 @@ export default function Caja() {
                 <button className="btn-ghost" onClick={() => act(() => api.requestReprint(o.id), printQueue)}>Reimprimir</button>
               </OrderCard>
             ))}
-            {!groups.kitchen.length && <Empty>Nada en cocina</Empty>}
+            {!groups.kitchen.length && (
+              <Empty icon={<ChefIcon />} title="Nada en cocina" hint="No hay pedidos preparándose ahora mismo" />
+            )}
           </Column>
 
           <Column title="Listo para llevar" count={groups.ready.length} tone="ok">
@@ -255,41 +269,47 @@ export default function Caja() {
                 <button className="btn-primary" onClick={() => act(() => api.setOrderStatus(o.id, "served"))}>Servido en mesa</button>
               </OrderCard>
             ))}
-            {!groups.ready.length && <Empty>Nada esperando</Empty>}
+            {!groups.ready.length && (
+              <Empty icon={<BoxIcon />} title="Nada esperando" hint="No hay pedidos listos para llevar a mesa" />
+            )}
           </Column>
         </div>
       )}
 
-      <section className="no-print mt-8">
-        <button className="btn-ghost -ml-2" onClick={() => setShowHistory((v) => !v)}>
-          {showHistory ? "▾" : "▸"} Historial de hoy ({groups.history.length})
+      <section className="no-print card mt-8 overflow-hidden shadow-sm">
+        <button
+          className="flex w-full items-center gap-2 bg-brand-soft/40 px-4 py-3 text-left text-sm font-semibold hover:bg-brand-soft/70"
+          aria-expanded={showHistory}
+          onClick={() => setShowHistory((v) => !v)}
+        >
+          <HistoryIcon /> Historial de hoy ({groups.history.length})
+          <svg aria-hidden viewBox="0 0 24 24" className={`ml-auto size-4 text-muted transition ${showHistory ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
         </button>
         {showHistory && (
-          <div className="card mt-2 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs uppercase text-muted">
-                <tr><th className="p-3">Nº</th><th>Mesa</th><th>Hora</th><th>Pago</th><th>Estado</th><th className="text-right">Total</th><th /></tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {groups.history.map((o) => (
-                  <tr key={o.id}>
-                    <td className="p-3 font-mono text-xs">{o.serial ?? "—"}</td>
-                    <td>{o.table_number}</td>
-                    <td>{time(o.confirmed_at ?? o.created_at)}</td>
-                    <td>{o.payment_method === "cash" ? "Efectivo" : "Tarjeta"}</td>
-                    <td><StatusChip status={o.status} /></td>
-                    <td className="text-right font-semibold">{money(o.total_cents)}</td>
-                    <td className="whitespace-nowrap p-2 text-right">
-                      {o.serial && <Link href={`/panel/comanda/${o.id}`} className="btn-ghost px-2 py-1 text-xs">Ver comanda</Link>}
-                      {isManager(staff.role) && o.status === "served" && (
-                        <button className="btn-ghost px-2 py-1 text-xs text-red-700" onClick={() => setCancelling(o)}>Anular</button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="divide-y divide-line border-t border-line">
+            {groups.history.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted">Todavía no hay pedidos cerrados hoy</li>}
+            {groups.history.map((o) => (
+              <li key={o.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm ${o.status === "cancelled" ? "text-muted" : ""}`}>
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold">
+                    Pedido <span className="tabular-nums">{o.serial ?? "sin número"}</span>
+                    {o.status === "cancelled" && <span className="ml-2"><StatusChip status="cancelled" label="Anulado" /></span>}
+                  </div>
+                  <div className="text-xs text-muted">
+                    Mesa {o.table_number} · {o.payment_method === "cash" ? "Efectivo" : "Tarjeta"}
+                  </div>
+                </div>
+                <span className="flex gap-1">
+                  {o.serial && <Link href={`/panel/comanda/${o.id}`} className="btn-ghost px-2 py-1 text-xs">Ver comanda</Link>}
+                  {isManager(staff.role) && o.status === "served" && (
+                    <button className="btn-ghost px-2 py-1 text-xs text-red-700" onClick={() => setCancelling(o)}>Anular</button>
+                  )}
+                </span>
+                <span className={`chip px-2.5 py-1 font-semibold ${o.status === "cancelled" ? "bg-black/5 line-through" : "bg-brand-soft text-brand"}`}>{money(o.total_cents)}</span>
+                <span className="w-12 text-right tabular-nums text-muted">{time(o.confirmed_at ?? o.created_at)}</span>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
@@ -306,21 +326,80 @@ export default function Caja() {
   );
 }
 
-function Column({ title, count, tone, children }: { title: string; count: number; tone: "warn" | "info" | "ok"; children: React.ReactNode }) {
-  const dot = { warn: "bg-warn", info: "bg-info", ok: "bg-ok" }[tone];
+const PILL = "inline-flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-1.5 text-sm font-semibold shadow-sm transition hover:border-brand/30";
+
+const TONES = {
+  warn: { dot: "bg-brand", pill: "bg-brand-soft text-brand" },
+  info: { dot: "bg-red-500", pill: "bg-red-50 text-red-600" },
+  ok: { dot: "bg-ok", pill: "bg-ok-soft text-ok" },
+} as const;
+
+function Column({ title, count, tone, children }: { title: string; count: number; tone: keyof typeof TONES; children: React.ReactNode }) {
+  const t = TONES[tone];
   return (
-    <section className="no-print rounded-3xl bg-black/[0.03] p-3">
-      <h2 className="mb-3 flex items-center gap-2 px-1 font-semibold">
-        <span className={`size-2.5 rounded-full ${dot}`} /> {title}
-        <span className="ml-auto rounded-full bg-paper px-2 text-sm text-muted ring-1 ring-line">{count}</span>
+    <section className="no-print card overflow-hidden shadow-sm">
+      <h2 className="flex items-center gap-2 border-b border-line bg-brand-soft/40 px-4 py-3 font-semibold">
+        <span className={`size-2.5 rounded-full ${t.dot}`} /> {title}
+        <span className={`ml-auto min-w-7 rounded-full px-2 py-0.5 text-center text-xs font-bold tabular-nums ${t.pill}`}>{count}</span>
       </h2>
-      <div className="grid gap-3">{children}</div>
+      <div className="grid gap-3 p-3">{children}</div>
     </section>
   );
 }
 
-function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="py-8 text-center text-sm text-muted">{children}</p>;
+function Empty({ icon, title, hint }: { icon: React.ReactNode; title: string; hint: string }) {
+  return (
+    <div className="flex flex-col items-center px-4 py-10 text-center">
+      <div className="mb-3 text-brand/70">{icon}</div>
+      <p className="font-semibold">{title}</p>
+      <p className="mt-1 text-xs text-muted">{hint}</p>
+    </div>
+  );
+}
+
+// Iconos de los estados vacíos (trazo simple, color de marca).
+const ICON = { viewBox: "0 0 64 64", className: "size-16", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+function RegisterIcon() {
+  return (
+    <svg aria-hidden {...ICON}>
+      <rect x="20" y="8" width="24" height="12" rx="2" fill="#fff" />
+      <path d="M26 14h12" />
+      <path d="M14 26h36l4 22H10z" fill="#fbe9e1" />
+      <path d="M20 32h4M30 32h4M40 32h4M20 38h4M30 38h4M40 38h4" />
+      <rect x="8" y="48" width="48" height="8" rx="2" fill="#fff" />
+      <path d="M32 20v6" />
+      <circle cx="32" cy="52" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+function ChefIcon() {
+  return (
+    <svg aria-hidden {...ICON}>
+      <path d="M22 24a8 8 0 0 1 4-15 9 9 0 0 1 12 0 8 8 0 0 1 4 15v6H22z" fill="#fff" />
+      <path d="M22 26h20" />
+      <path d="M16 38h28a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10z" fill="#fbe9e1" />
+      <path d="M44 41h12" />
+      <path d="M22 56c0-2 2-2 2-4M30 56c0-2 2-2 2-4M38 56c0-2 2-2 2-4" />
+    </svg>
+  );
+}
+function BoxIcon() {
+  return (
+    <svg aria-hidden {...ICON}>
+      <path d="M32 8 54 18v28L32 56 10 46V18z" fill="#fbe9e1" />
+      <path d="M10 18l22 10 22-10M32 28v28" />
+      <path d="m21 13 22 10v9" />
+    </svg>
+  );
+}
+function HistoryIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-4 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
 }
 
 function OrderCard({ o, children, flash, compact }: { o: Order; children?: React.ReactNode; flash?: boolean; compact?: boolean }) {
@@ -389,7 +468,7 @@ function OrderingSwitch({ settings, canEdit, onChange }: { settings: Settings | 
   if (!settings) return null;
   const on = settings.ordering_enabled;
   return (
-    <label className={`btn-secondary gap-2 py-1.5 ${canEdit ? "cursor-pointer" : ""}`} title={canEdit ? "" : "Sólo el dueño puede cambiarlo"}>
+    <label className={`${PILL} ${canEdit ? "cursor-pointer" : ""}`} title={canEdit ? "" : "Sólo el dueño puede cambiarlo"}>
       <Toggle
         checked={on}
         disabled={!canEdit}
