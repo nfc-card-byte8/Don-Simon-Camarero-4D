@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
 import { minutesAgo, money, time, todayISO } from "@/lib/format";
 import type { Order, Settings } from "@/lib/types";
-import { ErrorBox, Modal, PageHeader, Spinner, StatusChip, Toggle } from "@/components/ui";
+import { ErrorBox, Modal, Spinner, StatusChip, Toggle } from "@/components/ui";
 import { isManager, useStaff } from "./StaffShell";
 import { usePrinter } from "./Ticket";
 import { audioUnlocked, onAudioState, paidChime, softChime, unlockAudio } from "@/lib/sound";
@@ -178,19 +178,18 @@ export default function Caja() {
   return (
     <div>
       {printer.node}
-      <PageHeader
-        title="Caja"
-        subtitle={
-          <>
-            <p className="text-base text-ink/80">Hoy: <strong className="text-brand">{money(sales)}</strong> cobrado</p>
-            <p className="mt-0.5 text-xs">
-              {paidToday.length === 1 ? "1 pedido hoy" : `${paidToday.length} pedidos hoy`}
-              {paidToday.length > 0 && <> · Ticket medio: {money(avgTicket)}</>}
-            </p>
-          </>
-        }
-        actions={
-          <>
+      <div className="no-print mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-5xl font-semibold leading-none tracking-tight">Caja</h1>
+          <p className="mt-2 text-base text-ink/80">
+            Hoy: <strong className="font-display text-2xl font-bold text-brand tabular-nums">{money(sales)}</strong> cobrado
+          </p>
+          <p className="text-sm text-muted">
+            {paidToday.length === 1 ? "1 pedido hoy" : `${paidToday.length} pedidos hoy`}
+            {paidToday.length > 0 && <> · Ticket medio: <span className="tabular-nums">{money(avgTicket)}</span></>}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
             <OrderingSwitch settings={settings} canEdit={isManager(staff.role)} onChange={setSettings} />
             <label className={`${PILL} cursor-pointer`}>
               <Toggle checked={sound} onChange={setSound} label="Sonido" /> Sonido
@@ -198,18 +197,17 @@ export default function Caja() {
             <label className={`${PILL} cursor-pointer`} title="Con Chrome en modo --kiosk-printing imprime sin diálogo">
               <Toggle checked={autoPrint} onChange={setAutoPrint} label="Impresión automática" /> Auto-imprimir
             </label>
-          </>
-        }
-      />
+        </div>
+      </div>
       <ErrorBox>{error}</ErrorBox>
 
       {sound && !audioOk && (
-        <button onClick={unlockAudio} className="no-print mb-4 w-full rounded-2xl bg-warn-soft px-4 py-3 text-left font-semibold text-warn">
+        <button onClick={unlockAudio} className="no-print mb-4 w-full rounded-2xl border border-gold/40 bg-gold-soft px-4 py-3 text-left font-semibold text-warn shadow-sm transition hover:brightness-[1.02]">
           🔇 Toca aquí para activar el sonido de avisos (el navegador lo bloquea hasta el primer toque).
         </button>
       )}
       {ringing && audioOk && (
-        <div className="no-print mb-4 flex items-center gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-warn">
+        <div className="no-print animate-ticket-in mb-4 flex items-center gap-2 rounded-2xl border border-gold/40 bg-gold-soft px-4 py-3 text-warn shadow-sm">
           <span className="animate-pulse">🔔</span>
           <span className="font-semibold">
             {pendingCash.length === 1 ? "1 pedido en efectivo esperando cobro" : `${pendingCash.length} pedidos en efectivo esperando cobro`}
@@ -219,7 +217,7 @@ export default function Caja() {
       )}
 
       {queue > 0 && !autoPrint && (
-        <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-info-soft px-4 py-3 text-info">
+        <div className="no-print animate-ticket-in mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-4 py-3 text-ink shadow-sm">
           <span className="font-semibold">🖨️ {queue === 1 ? "1 comanda pendiente de imprimir" : `${queue} comandas pendientes de imprimir`}</span>
           <button className="btn-primary" onClick={printQueue} disabled={printer.printing}>Imprimir ahora</button>
         </div>
@@ -228,10 +226,10 @@ export default function Caja() {
       {orders === null ? (
         <div className="flex justify-center py-20 text-muted"><Spinner /></div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3">
-          <Column title="Por cobrar · efectivo" count={groups.cash.length} tone="warn">
+        <div className="grid items-start gap-5 lg:grid-cols-3">
+          <Column title="Por cobrar · efectivo" count={groups.cash.length} tone="cash">
             {groups.cash.map((o) => (
-              <OrderCard key={o.id} o={o} flash={flash.has(o.id)}>
+              <OrderCard key={o.id} o={o} tone="cash" flash={flash.has(o.id)}>
                 <ConfirmButton label={`Cobrado ${money(o.total_cents)}`} onConfirm={() => act(() => api.confirmCash(o.id), printQueue)} />
                 <button className="btn-ghost" onClick={() => setCancelling(o)}>Anular</button>
               </OrderCard>
@@ -240,63 +238,67 @@ export default function Caja() {
               <div className="pt-2">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Esperando pago con tarjeta</p>
                 {groups.cardWaiting.map((o) => (
-                  <OrderCard key={o.id} o={o} compact>
+                  <OrderCard key={o.id} o={o} tone="cash" compact>
                     <button className="btn-ghost text-xs" onClick={() => setCancelling(o)}>Anular</button>
                   </OrderCard>
                 ))}
               </div>
             )}
             {!groups.cash.length && !groups.cardWaiting.length && (
-              <Empty icon={<RegisterIcon />} title="Sin pedidos por cobrar" hint="Los pedidos en efectivo aparecerán aquí" />
+              <Empty icon={<CashArt />} title="Sin pedidos por cobrar" hint="Aquí aparecen los pedidos que se pagan en efectivo" />
             )}
           </Column>
 
-          <Column title="En cocina" count={groups.kitchen.length} tone="info">
+          <Column title="En cocina" count={groups.kitchen.length} tone="kitchen">
             {groups.kitchen.map((o) => (
-              <OrderCard key={o.id} o={o} flash={flash.has(o.id)}>
+              <OrderCard key={o.id} o={o} tone="kitchen" flash={flash.has(o.id)}>
                 <button className="btn-ok" onClick={() => act(() => api.setOrderStatus(o.id, "ready"))}>Cocina avisa: listo</button>
                 <button className="btn-ghost" onClick={() => act(() => api.requestReprint(o.id), printQueue)}>Reimprimir</button>
               </OrderCard>
             ))}
             {!groups.kitchen.length && (
-              <Empty icon={<ChefIcon />} title="Nada en cocina" hint="No hay pedidos preparándose ahora mismo" />
+              <Empty icon={<KitchenArt />} title="Nada en cocina" hint="Los pedidos cobrados pasan aquí mientras se preparan" />
             )}
           </Column>
 
-          <Column title="Listo para llevar" count={groups.ready.length} tone="ok">
+          <Column title="Listo para llevar" count={groups.ready.length} tone="ready">
             {groups.ready.map((o) => (
-              <OrderCard key={o.id} o={o}>
+              <OrderCard key={o.id} o={o} tone="ready">
                 <button className="btn-primary" onClick={() => act(() => api.setOrderStatus(o.id, "served"))}>Servido en mesa</button>
               </OrderCard>
             ))}
             {!groups.ready.length && (
-              <Empty icon={<BoxIcon />} title="Nada esperando" hint="No hay pedidos listos para llevar a mesa" />
+              <Empty icon={<ReadyArt />} title="Nada esperando" hint="Cuando cocina avise, el pedido aparece aquí para llevarlo" />
             )}
           </Column>
         </div>
       )}
 
-      <section className="no-print card mt-8 overflow-hidden shadow-sm">
+      <section className="no-print mt-8 overflow-hidden rounded-2xl border border-line bg-paper shadow-[var(--shadow-ticket)]">
         <button
-          className="flex w-full items-center gap-2 bg-brand-soft/40 px-4 py-3 text-left text-sm font-semibold hover:bg-brand-soft/70"
+          className="group flex w-full items-center gap-2.5 px-5 py-3.5 text-left font-semibold transition hover:bg-gold-soft/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           aria-expanded={showHistory}
           onClick={() => setShowHistory((v) => !v)}
         >
-          <HistoryIcon /> Historial de hoy ({groups.history.length})
-          <svg aria-hidden viewBox="0 0 24 24" className={`ml-auto size-4 text-muted transition ${showHistory ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+          <HistoryIcon /> Historial de hoy
+          <span className="rounded-full bg-cream px-2 py-0.5 text-xs font-bold tabular-nums text-muted ring-1 ring-line">{groups.history.length}</span>
+          <svg aria-hidden viewBox="0 0 24 24" className={`ml-auto size-4 text-muted transition-transform duration-300 ${showHistory ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
         </button>
-        {showHistory && (
-          <ul className="divide-y divide-line border-t border-line">
-            {groups.history.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted">Todavía no hay pedidos cerrados hoy</li>}
+        <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${showHistory ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+          <ul className="divide-y divide-line overflow-hidden border-t border-line" inert={!showHistory}>
+            {groups.history.length === 0 && <li className="px-5 py-6 text-center text-sm text-muted">Todavía no hay pedidos cerrados hoy</li>}
             {groups.history.map((o) => (
-              <li key={o.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm ${o.status === "cancelled" ? "text-muted" : ""}`}>
+              <li key={o.id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm transition hover:bg-cream ${o.status === "cancelled" ? "text-muted" : ""}`}>
+                <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-full font-display text-lg font-bold ${o.status === "cancelled" ? "bg-black/5" : "bg-gold-soft text-ink"}`}>
+                  {o.table_number}
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">
                     Pedido <span className="tabular-nums">{o.serial ?? "sin número"}</span>
                     {o.status === "cancelled" && <span className="ml-2"><StatusChip status="cancelled" label="Anulado" /></span>}
                   </div>
                   <div className="text-xs text-muted">
-                    Mesa {o.table_number} · {o.payment_method === "cash" ? "Efectivo" : "Tarjeta"}
+                    Mesa {o.table_number}{o.table_label ? ` (${o.table_label})` : ""} · {o.payment_method === "cash" ? "Efectivo" : "Tarjeta"}
                   </div>
                 </div>
                 <span className="flex gap-1">
@@ -305,12 +307,12 @@ export default function Caja() {
                     <button className="btn-ghost px-2 py-1 text-xs text-red-700" onClick={() => setCancelling(o)}>Anular</button>
                   )}
                 </span>
-                <span className={`chip px-2.5 py-1 font-semibold ${o.status === "cancelled" ? "bg-black/5 line-through" : "bg-brand-soft text-brand"}`}>{money(o.total_cents)}</span>
+                <span className={`rounded-full px-3 py-1 text-sm font-semibold tabular-nums ${o.status === "cancelled" ? "bg-black/5 line-through" : "bg-brand-soft text-brand-dark"}`}>{money(o.total_cents)}</span>
                 <span className="w-12 text-right tabular-nums text-muted">{time(o.confirmed_at ?? o.created_at)}</span>
               </li>
             ))}
           </ul>
-        )}
+        </div>
       </section>
 
       <CancelModal
@@ -326,75 +328,104 @@ export default function Caja() {
   );
 }
 
-const PILL = "inline-flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-1.5 text-sm font-semibold shadow-sm transition hover:border-brand/30";
+const PILL = "inline-flex items-center gap-2.5 rounded-full border border-line bg-paper py-1.5 pl-1.5 pr-4 text-sm font-medium shadow-sm transition hover:border-brand/30 hover:shadow focus-within:ring-2 focus-within:ring-brand/30";
 
-const TONES = {
-  warn: { dot: "bg-brand", pill: "bg-brand-soft text-brand" },
-  info: { dot: "bg-red-500", pill: "bg-red-50 text-red-600" },
-  ok: { dot: "bg-ok", pill: "bg-ok-soft text-ok" },
-} as const;
+type Tone = "cash" | "kitchen" | "ready";
+const TONES: Record<Tone, { dot: string; pill: string; badge: string; band: string }> = {
+  cash: { dot: "bg-gold", pill: "bg-gold-soft text-warn", badge: "bg-gold-soft text-ink ring-gold/50", band: "from-gold/70" },
+  kitchen: { dot: "bg-ember", pill: "bg-ember-soft text-ember", badge: "bg-ember-soft text-ink ring-ember/40", band: "from-ember/70" },
+  ready: { dot: "bg-ok", pill: "bg-ok-soft text-ok", badge: "bg-ok-soft text-ink ring-ok/40", band: "from-ok/70" },
+};
 
-function Column({ title, count, tone, children }: { title: string; count: number; tone: keyof typeof TONES; children: React.ReactNode }) {
+function Column({ title, count, tone, children }: { title: string; count: number; tone: Tone; children: React.ReactNode }) {
   const t = TONES[tone];
   return (
-    <section className="no-print card overflow-hidden shadow-sm">
-      <h2 className="flex items-center gap-2 border-b border-line bg-brand-soft/40 px-4 py-3 font-semibold">
-        <span className={`size-2.5 rounded-full ${t.dot}`} /> {title}
-        <span className={`ml-auto min-w-7 rounded-full px-2 py-0.5 text-center text-xs font-bold tabular-nums ${t.pill}`}>{count}</span>
+    <section className="no-print relative overflow-hidden rounded-3xl border border-line bg-paper/70 shadow-[var(--shadow-ticket)] backdrop-blur-sm">
+      <div aria-hidden className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${t.band} to-transparent`} />
+      <h2 className="flex items-center gap-2.5 px-5 pb-3 pt-4 text-[15px] font-semibold">
+        <span className={`relative flex size-2.5`}>
+          {count > 0 && tone === "cash" && <span className={`absolute inline-flex size-full animate-ping rounded-full opacity-60 motion-reduce:animate-none ${t.dot}`} />}
+          <span className={`relative inline-flex size-2.5 rounded-full ${t.dot}`} />
+        </span>
+        {title}
+        <span key={count} className={`animate-ticket-in ml-auto min-w-8 rounded-full px-2.5 py-0.5 text-center text-sm font-bold tabular-nums ${t.pill}`}>{count}</span>
       </h2>
-      <div className="grid gap-3 p-3">{children}</div>
+      <div className="grid min-h-64 content-start gap-4 border-t border-line bg-[#f7ecd8]/35 p-4">{children}</div>
     </section>
   );
 }
 
 function Empty({ icon, title, hint }: { icon: React.ReactNode; title: string; hint: string }) {
   return (
-    <div className="flex flex-col items-center px-4 py-10 text-center">
-      <div className="mb-3 text-brand/70">{icon}</div>
-      <p className="font-semibold">{title}</p>
-      <p className="mt-1 text-xs text-muted">{hint}</p>
+    <div className="flex flex-col items-center px-6 py-8 text-center">
+      <div className="animate-float-soft mb-4">{icon}</div>
+      <p className="font-display text-xl font-semibold">{title}</p>
+      <p className="mt-1 max-w-60 text-sm leading-snug text-muted">{hint}</p>
     </div>
   );
 }
 
-// Iconos de los estados vacíos (trazo simple, color de marca).
-const ICON = { viewBox: "0 0 64 64", className: "size-16", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-function RegisterIcon() {
+// Ilustraciones de los estados vacíos, con la paleta de la carta (dorado empanada, melocotón, crema).
+const INK = "#3b2417";
+function CashArt() {
   return (
-    <svg aria-hidden {...ICON}>
-      <rect x="20" y="8" width="24" height="12" rx="2" fill="#fff" />
-      <path d="M26 14h12" />
-      <path d="M14 26h36l4 22H10z" fill="#fbe9e1" />
-      <path d="M20 32h4M30 32h4M40 32h4M20 38h4M30 38h4M40 38h4" />
-      <rect x="8" y="48" width="48" height="8" rx="2" fill="#fff" />
-      <path d="M32 20v6" />
-      <circle cx="32" cy="52" r="1" fill="currentColor" />
+    <svg aria-hidden viewBox="0 0 120 96" className="h-24 w-28">
+      <ellipse cx="60" cy="86" rx="44" ry="6" fill="#3b2417" opacity=".07" />
+      <rect x="22" y="22" width="70" height="40" rx="6" fill="#e1efdf" stroke={INK} strokeWidth="2" transform="rotate(-8 57 42)" />
+      <rect x="28" y="30" width="70" height="40" rx="6" fill="#fffdf8" stroke={INK} strokeWidth="2" />
+      <circle cx="63" cy="50" r="9" fill="#f8c9a4" stroke={INK} strokeWidth="2" />
+      <path d="M63 45v10M60 47.5h5a2 2 0 0 1 0 4h-4a2 2 0 0 0 0 4h5" stroke={INK} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <path d="M36 38h8M82 62h8" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+      <g stroke={INK} strokeWidth="2">
+        <ellipse cx="94" cy="78" rx="12" ry="4.5" fill="#e9a62a" />
+        <path d="M82 72v6M106 72v6" />
+        <ellipse cx="94" cy="72" rx="12" ry="4.5" fill="#fbdd8b" />
+        <ellipse cx="20" cy="80" rx="10" ry="4" fill="#fbdd8b" />
+      </g>
     </svg>
   );
 }
-function ChefIcon() {
+function KitchenArt() {
   return (
-    <svg aria-hidden {...ICON}>
-      <path d="M22 24a8 8 0 0 1 4-15 9 9 0 0 1 12 0 8 8 0 0 1 4 15v6H22z" fill="#fff" />
-      <path d="M22 26h20" />
-      <path d="M16 38h28a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10z" fill="#fbe9e1" />
-      <path d="M44 41h12" />
-      <path d="M22 56c0-2 2-2 2-4M30 56c0-2 2-2 2-4M38 56c0-2 2-2 2-4" />
+    <svg aria-hidden viewBox="0 0 120 96" className="h-24 w-28">
+      <ellipse cx="60" cy="88" rx="42" ry="5" fill="#3b2417" opacity=".07" />
+      <g stroke={INK} strokeWidth="2" strokeLinecap="round" fill="none">
+        <path className="steam" d="M46 30c-4-5 4-8 0-13" />
+        <path className="steam steam-2" d="M60 28c-4-5 4-8 0-13" />
+        <path className="steam steam-3" d="M74 30c-4-5 4-8 0-13" />
+      </g>
+      <path d="M26 44h68v22a16 16 0 0 1-16 16H42a16 16 0 0 1-16-16z" fill="#f2b0a6" stroke={INK} strokeWidth="2" />
+      <path d="M26 54h68" stroke={INK} strokeWidth="2" opacity=".25" />
+      <rect x="22" y="38" width="76" height="8" rx="4" fill="#fffdf8" stroke={INK} strokeWidth="2" />
+      <path d="M94 58h14M12 58h14" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <circle cx="60" cy="35" r="3.5" fill="#fbdd8b" stroke={INK} strokeWidth="2" />
     </svg>
   );
 }
-function BoxIcon() {
+function ReadyArt() {
   return (
-    <svg aria-hidden {...ICON}>
-      <path d="M32 8 54 18v28L32 56 10 46V18z" fill="#fbe9e1" />
-      <path d="M10 18l22 10 22-10M32 28v28" />
-      <path d="m21 13 22 10v9" />
+    <svg aria-hidden viewBox="0 0 120 96" className="h-24 w-28">
+      <ellipse cx="60" cy="72" rx="50" ry="14" fill="#fffdf8" stroke={INK} strokeWidth="2" />
+      <ellipse cx="60" cy="70" rx="36" ry="8" fill="none" stroke={INK} strokeWidth="1.5" opacity=".25" />
+      <Empanada x={30} y={66} r={20} rot={-6} />
+      <Empanada x={62} y={64} r={22} rot={8} />
+      <path d="M100 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM18 30l1.5 3.5 3.5 1.5-3.5 1.5L18 40l-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#e9a62a" />
     </svg>
+  );
+}
+/** Media luna con repulgue, como la del logo. */
+function Empanada({ x, y, r, rot }: { x: number; y: number; r: number; rot: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <path d={`M0 0a${r} ${r} 0 0 1 ${2 * r} 0z`} fill="#fbdd8b" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <path d={`M${r * 0.22} -1a${r * 0.78} ${r * 0.78} 0 0 1 ${r * 1.56} 0`} fill="none" stroke="#e9a62a" strokeWidth="1.5" />
+      <path d={`M0 0a${r} ${r} 0 0 1 ${2 * r} 0`} fill="none" stroke="#e9a62a" strokeWidth="4" strokeDasharray="0.1 5" strokeLinecap="round" />
+    </g>
   );
 }
 function HistoryIcon() {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-4 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden viewBox="0 0 24 24" className="size-[18px] text-brand" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
       <path d="M3 3v5h5" />
       <path d="M12 7v5l3 2" />
@@ -402,39 +433,84 @@ function HistoryIcon() {
   );
 }
 
-function OrderCard({ o, children, flash, compact }: { o: Order; children?: React.ReactNode; flash?: boolean; compact?: boolean }) {
-  const mins = minutesAgo(o.confirmed_at ?? o.created_at);
+/** Minutos que lleva esperando, con color según la espera. Se actualiza cada 30 s. */
+function WaitTimer({ since }: { since: string }) {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 30000);
+    return () => clearInterval(id);
+  }, []);
+  const mins = minutesAgo(since);
+  const style = mins >= 20 ? "bg-red-100 text-red-700 ring-red-200" : mins >= 10 ? "bg-gold-soft text-warn ring-gold/40" : "bg-cream text-muted ring-line";
   return (
-    <article className={`card p-4 transition ${flash ? "ring-4 ring-brand/40" : ""} ${compact ? "opacity-75" : ""}`}>
-      <header className="flex items-start justify-between gap-2">
-        <div>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ring-1 ${style}`} title={`Desde las ${time(since)}`}>
+      <svg aria-hidden viewBox="0 0 24 24" className={`size-3.5 ${mins >= 20 ? "animate-pulse" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M10 2h4" /></svg>
+      {mins < 1 ? "ahora" : `${mins} min`}
+    </span>
+  );
+}
+
+function OrderCard({ o, tone, children, flash, compact }: { o: Order; tone: Tone; children?: React.ReactNode; flash?: boolean; compact?: boolean }) {
+  const t = TONES[tone];
+  const units = o.items.reduce((s, i) => s + i.quantity, 0);
+  return (
+    <article
+      className={`ticket-edge group rounded-t-2xl bg-paper shadow-[var(--shadow-ticket)] transition duration-300 hover:-translate-y-0.5 ${flash ? "animate-ticket-glow" : "animate-ticket-in"} ${compact ? "opacity-80" : ""}`}
+    >
+      <header className="flex items-center gap-3 px-4 pt-4">
+        <span className={`grid size-12 shrink-0 place-items-center rounded-full font-display text-2xl font-bold leading-none ring-2 ${t.badge}`} aria-hidden>
+          {o.table_number}
+        </span>
+        <div className="min-w-0 flex-1">
           <div className="font-display text-2xl font-semibold leading-none">Mesa {o.table_number}</div>
-          {o.table_label && <div className="text-xs text-muted">{o.table_label}</div>}
+          <div className="mt-1 truncate text-xs text-muted">
+            {o.table_label ? `${o.table_label} · ` : ""}{time(o.created_at)}
+            {o.serial && (
+              <> · <Link href={`/panel/comanda/${o.id}`} className="font-medium tabular-nums text-ink underline-offset-2 hover:underline">{o.serial}</Link></>
+            )}
+          </div>
         </div>
-        <div className="text-right text-xs text-muted">
-          <div>{time(o.created_at)} · <span className={mins >= 20 ? "font-semibold text-red-700" : ""}>hace {mins} min</span></div>
-          {o.serial && <Link href={`/panel/comanda/${o.id}`} className="font-mono text-ink underline-offset-2 hover:underline">{o.serial}</Link>}
-        </div>
+        <WaitTimer since={o.confirmed_at ?? o.created_at} />
       </header>
       {!compact && (
-        <ul className="mt-3 space-y-1 text-sm">
-          {o.items.map((i, k) => (
-            <li key={k}>
-              <strong>{i.quantity}×</strong> {i.product_name}
-              {i.notes && <span className="block pl-5 text-xs text-warn">↳ {i.notes}</span>}
-            </li>
-          ))}
-        </ul>
+        <>
+          <div aria-hidden className="perforation mx-4 mt-3" />
+          <ul className="space-y-1.5 px-4 pt-3 text-[15px]">
+            {o.items.map((i, k) => (
+              <li key={k} className="flex gap-2.5">
+                <span className="mt-0.5 grid h-5 min-w-6 place-items-center rounded-md bg-cream px-1 text-xs font-bold tabular-nums ring-1 ring-line">{i.quantity}</span>
+                <span className="min-w-0">
+                  {i.product_name}
+                  {i.notes && <span className="block text-xs italic text-brand">{i.notes}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {o.customer_note && <p className="mx-4 mt-3 rounded-lg border border-gold/40 bg-gold-soft px-2.5 py-1.5 text-xs text-warn">Nota del cliente: {o.customer_note}</p>}
+          <div aria-hidden className="perforation mx-4 mt-3" />
+        </>
       )}
-      {o.customer_note && !compact && <p className="mt-2 rounded-lg bg-warn-soft px-2 py-1 text-xs text-warn">📝 {o.customer_note}</p>}
-      <div className="mt-3 flex items-center justify-between text-sm">
-        <span className="chip bg-cream ring-1 ring-line">
-          {o.payment_method === "cash" ? "💶 Efectivo" : o.status === "pending" ? "💳 Tarjeta · sin pagar" : "💳 Tarjeta · pagado"}
+      <div className="flex items-center justify-between gap-2 px-4 pt-3 text-sm">
+        <span className="inline-flex items-center gap-1.5 text-muted">
+          {o.payment_method === "cash" ? <CashIcon /> : <CardIcon />}
+          {o.payment_method === "cash" ? "Efectivo" : o.status === "pending" ? "Tarjeta, sin pagar" : "Tarjeta, pagado"}
+          {!compact && <span className="text-xs">({units} {units === 1 ? "ud." : "uds."})</span>}
         </span>
-        <strong>{money(o.total_cents)}</strong>
+        <strong className="font-display text-2xl font-bold tabular-nums">{money(o.total_cents)}</strong>
       </div>
-      {children && <div className="mt-3 flex flex-wrap gap-2">{children}</div>}
+      <div className={`flex flex-wrap gap-2 px-4 pb-4 ${children ? "pt-3" : ""}`}>{children}</div>
     </article>
+  );
+}
+
+function CashIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.01M18 12h.01" /></svg>
+  );
+}
+function CardIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20M6 15h4" /></svg>
   );
 }
 
