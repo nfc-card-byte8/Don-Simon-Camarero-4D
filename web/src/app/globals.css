@@ -53,7 +53,7 @@ body {
    ------------------------------------------------------------------------- */
 .staff {
   --color-cream: #fff9ee;
-  --color-paper: #fffdf8;
+  --color-paper: #ffffff;
   --color-ink: #3b2417;
   --color-muted: #7b5f4d;
   --color-line: rgb(59 36 23 / 0.12);
@@ -81,28 +81,30 @@ body:has(.staff) {
     #fff9ee;
 }
 
-/* Marca de agua: sello de Don Simón grande, fijo y centrado. Va POR ENCIMA del
-   contenido (tarjetas opacas incluidas) pero muy suave y en modo "multiply", para
-   que se vea en todas las pantallas sin estorbar la lectura ni capturar clics.
-   z-index 60: también se ve sobre la cabecera y las pantallas superpuestas
-   (Nuevo pedido, diálogos), siempre sin capturar clics.
-   La pantalla de acceso la quita con <body data-watermark="off"> (ver LoginForm). */
-body::after {
+/* Marca de agua: sello de Don Simón grande, fijo y centrado, DETRÁS del contenido
+   (z-index -1): se ve en el fondo de la página y en las zonas vacías, nunca encima de
+   las tarjetas con datos (comandas, importes, productos), que son blancas y opacas.
+   No captura clics. La pantalla de acceso la quita con <body data-watermark="off">
+   (ver LoginForm). Las pantallas superpuestas a pantalla completa (Nuevo pedido)
+   llevan su propia capa con .watermark-layer. */
+body::after,
+.watermark-layer::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: -1;
   pointer-events: none;
   background: url("/sello-don-simon-900.webp") center / min(78vmin, 760px) no-repeat;
   opacity: 0.08;
-  mix-blend-mode: multiply;
 }
+.watermark-layer::before { position: absolute; }
 body[data-watermark="off"]::after { display: none; }
-/* Con un diálogo o una confirmación abiertos ([data-overlay]) se quita: la ventana va en
-   blanco liso para que resalte. */
-body:has([data-overlay])::after { display: none; }
+/* Con una ventana emergente o la confirmación «Comanda enviada» ([data-overlay]) se
+   quita del todo, para que la ventana blanca resalte. */
+body:has([data-overlay])::after,
+.watermark-layer:has([data-overlay])::before { display: none; }
 @media print {
-  body::after { display: none; }
+  body::after, .watermark-layer::before { display: none; }
 }
 
 /* Cormorant trae cifras de estilo antiguo: en importes y mesas queremos cifras alineadas. */
