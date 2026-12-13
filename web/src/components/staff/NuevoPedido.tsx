@@ -401,8 +401,8 @@ function PayDialog({ method, total, place, onBack, onConfirm }: { method: Method
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 sm:items-center" onClick={() => !busy && onBack()}>
-      <div className="animate-ticket-in w-full max-w-md rounded-t-3xl bg-paper p-6 shadow-xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Cobrar">
+    <div data-overlay className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 sm:items-center" onClick={() => !busy && onBack()}>
+      <div className="animate-ticket-in w-full max-w-md rounded-t-3xl bg-white [--color-paper:#fff] p-6 shadow-xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Cobrar">
         <div className="flex items-center gap-3">
           <span className={`grid size-12 place-items-center rounded-full ${method === "cash" ? "bg-ok-soft text-ok" : "bg-brand-soft text-brand"}`}>
             {method === "cash" ? <CashIcon big /> : <TerminalIcon big />}
@@ -476,8 +476,8 @@ function Num({ n }: { n: number }) {
 
 function Done({ order, change, onAnother, onClose }: { order: Order; change: number | null; onAnother: () => void; onClose: () => void }) {
   return (
-    <div className="grid flex-1 place-items-center overflow-y-auto p-6">
-      <div className="animate-ticket-in ticket-edge w-full max-w-sm rounded-t-3xl bg-paper px-6 pb-8 pt-7 text-center shadow-[var(--shadow-ticket)]">
+    <div data-overlay className="grid flex-1 place-items-center overflow-y-auto p-6">
+      <div className="animate-ticket-in ticket-edge w-full max-w-sm rounded-t-3xl bg-white [--color-paper:#fff] px-6 pb-8 pt-7 text-center shadow-[var(--shadow-ticket)]">
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-ok-soft text-ok">
           <svg aria-hidden viewBox="0 0 24 24" className="size-9" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
         </span>
