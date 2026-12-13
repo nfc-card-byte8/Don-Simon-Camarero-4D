@@ -6,12 +6,12 @@
  */
 import type { Api, Session } from "./api-types";
 import type {
-  Allergen, Category, ClaimedJob, Order, OrderStatus, PrintJob, Product, ProductSalesRow, ReportDailyRow,
+  Allergen, Category, ClaimedJob, Order, OrderStatus, PaymentMethod, PrintJob, Product, ProductSalesRow, ReportDailyRow,
   ReportMonthlyRow, ReportOrderRow, ReportTotals, ReportYearlyRow, Settings, StaffMember, StaffRole, TableRow,
 } from "./types";
 import { CARTA_DON_SIMON } from "./carta-don-simon";
 
-interface Payment { order_id: string; method: "cash" | "card"; amount_cents: number; status: "succeeded" }
+interface Payment { order_id: string; method: PaymentMethod; amount_cents: number; status: "succeeded"; tendered_cents?: number | null }
 interface DB {
   v: number;
   settings: Settings;
@@ -102,7 +102,7 @@ function seed(): DB {
       const method = rand() < 0.45 ? "cash" : "card";
       const cancelled = rand() < 0.03;
       db.orders.push({
-        id: uid(), table_id: t.id, table_number: t.number, table_label: t.label,
+        id: uid(), channel: "table", table_id: t.id, table_number: t.number, table_label: t.label,
         status: cancelled ? "cancelled" : "served", payment_method: method,
         service_date: date, daily_number: n, serial: serialOf(date, n), total_cents: total, vat_rate: 10,
         customer_note: null, created_at: created.toISOString(), confirmed_at: created.toISOString(),
@@ -133,6 +133,8 @@ function load(): DB {
       const parsed = JSON.parse(raw) as DB;
       if (parsed.v === VERSION) {
         cacheRaw = raw;
+        // Datos guardados antes de los pedidos desde la caja: todo era "mesa".
+        for (const o of parsed.orders) o.channel ??= "table";
         return (cache = parsed);
       }
       if (parsed.v > VERSION && staleTab(parsed.v)) {
@@ -164,7 +166,7 @@ function save() {
   localStorage.setItem(KEY, cacheRaw);
 }
 
-type Evt = { type: "INSERT" | "UPDATE" | "DELETE"; id: string; status?: OrderStatus; payment_method?: "cash" | "card" };
+type Evt = { type: "INSERT" | "UPDATE" | "DELETE"; id: string; status?: OrderStatus; payment_method?: PaymentMethod };
 const listeners = new Set<(e: Evt) => void>();
 let channel: BroadcastChannel | null = null;
 function bus(): BroadcastChannel | null {
@@ -254,7 +256,7 @@ function storeSecret(db: DB, s: DemoStaff, secret: string) {
   s.secret = secret;
 }
 
-function confirmOrder(db: DB, o: Order, method: "cash" | "card") {
+function confirmOrder(db: DB, o: Order, method: PaymentMethod, tendered?: number | null) {
   const date = madridDate(new Date());
   const n = (db.counters[date] = (db.counters[date] ?? 0) + 1);
   o.status = "confirmed";
@@ -262,7 +264,7 @@ function confirmOrder(db: DB, o: Order, method: "cash" | "card") {
   o.daily_number = n;
   o.serial = serialOf(date, n);
   o.confirmed_at = nowISO();
-  db.payments.push({ order_id: o.id, method, amount_cents: o.total_cents, status: "succeeded" });
+  db.payments.push({ order_id: o.id, method, amount_cents: o.total_cents, status: "succeeded", tendered_cents: tendered ?? null });
   db.print_jobs.push({ id: uid(), order_id: o.id, status: "pending", attempts: 0, last_error: null, is_reprint: false, created_at: nowISO(), printed_at: null });
 }
 
@@ -270,6 +272,7 @@ function reportOrderRow(o: Order): ReportOrderRow {
   const net = Math.round(o.total_cents / (1 + o.vat_rate / 100));
   return {
     order_id: o.id, serial: o.serial!, service_date: o.service_date!, daily_number: o.daily_number!,
+    channel: o.channel ?? "table", from_till: !!o.created_by,
     table_number: o.table_number, status: o.status, payment_method: o.payment_method,
     total_cents: o.total_cents, net_cents: net, vat_cents: o.total_cents - net, vat_rate: o.vat_rate,
     items_count: o.items.reduce((s, i) => s + i.quantity, 0), created_at: o.created_at,
@@ -285,6 +288,10 @@ function totals(rows: ReportOrderRow[]): ReportTotals {
     orders_count: ok.length, total_cents: total, net_cents: sum(ok, (r) => r.net_cents), vat_cents: sum(ok, (r) => r.vat_cents),
     cash_cents: sum(ok.filter((r) => r.payment_method === "cash"), (r) => r.total_cents),
     card_cents: sum(ok.filter((r) => r.payment_method === "card"), (r) => r.total_cents),
+    terminal_cents: sum(ok.filter((r) => r.payment_method === "terminal"), (r) => r.total_cents),
+    table_cents: sum(ok.filter((r) => r.channel === "table"), (r) => r.total_cents),
+    bar_cents: sum(ok.filter((r) => r.channel === "bar"), (r) => r.total_cents),
+    takeaway_cents: sum(ok.filter((r) => r.channel === "takeaway"), (r) => r.total_cents),
     avg_ticket_cents: ok.length ? Math.round(total / ok.length) : 0,
     cancelled_count: cancelled.length, cancelled_cents: sum(cancelled, (r) => r.total_cents),
   };
@@ -329,7 +336,7 @@ export const demoApi: Api = {
       lines.push({ id: uid(), product_name: p.name_es, unit_price_cents: p.price_cents, quantity: i.quantity, notes: i.notes?.trim() || null });
     }
     const o: Order = {
-      id: uid(), table_id: t.id, table_number: t.number, table_label: t.label, status: "pending", payment_method: method,
+      id: uid(), channel: "table", table_id: t.id, table_number: t.number, table_label: t.label, status: "pending", payment_method: method,
       service_date: null, daily_number: null, serial: null,
       total_cents: lines.reduce((s, l) => s + l.unit_price_cents * l.quantity, 0), vat_rate: db.settings.vat_rate,
       customer_note: note.trim() || null, created_at: nowISO(), confirmed_at: null, ready_at: null, served_at: null,
@@ -433,6 +440,38 @@ export const demoApi: Api = {
     confirmOrder(db, o, "cash");
     save();
     emit(o, "UPDATE");
+  },
+  async createCounterOrder(sale) {
+    requireRole("cashier", "owner", "admin");
+    await delay(null, 200);
+    const db = load();
+    if (sale.method !== "cash" && sale.method !== "terminal") return fail("INVALID_PAYMENT_METHOD");
+    const t = sale.channel === "table" ? db.tables.find((x) => x.id === sale.table_id && x.active) : undefined;
+    if (sale.channel === "table" && !t) return fail("INVALID_TABLE");
+    if (!sale.items.length || sale.items.length > 40) return fail("INVALID_ITEMS");
+    const lines = [];
+    for (const i of sale.items) {
+      const p = db.products.find((x) => x.id === i.product_id);
+      if (!p || !p.active || !p.available) return fail(`PRODUCT_UNAVAILABLE:${i.product_id}`);
+      if (i.quantity < 1 || i.quantity > 50) return fail("INVALID_QUANTITY");
+      lines.push({ id: uid(), product_name: p.name_es, unit_price_cents: p.price_cents, quantity: i.quantity, notes: i.notes?.trim().slice(0, 200) || null });
+    }
+    const total = lines.reduce((s, l) => s + l.unit_price_cents * l.quantity, 0);
+    const tendered = sale.method === "cash" ? (sale.tendered_cents ?? null) : null;
+    if (tendered != null && tendered < total) return fail("TENDERED_TOO_LOW");
+    const me = session();
+    const o: Order = {
+      id: uid(), channel: sale.channel, table_id: t?.id ?? null, table_number: t?.number ?? null, table_label: t?.label ?? null,
+      status: "pending", payment_method: sale.method, service_date: null, daily_number: null, serial: null,
+      total_cents: total, vat_rate: db.settings.vat_rate, customer_note: sale.note.trim().slice(0, 500) || null,
+      created_at: nowISO(), confirmed_at: null, ready_at: null, served_at: null, cancelled_at: null, cancel_reason: null,
+      created_by: me?.userId ?? null, items: lines,
+    };
+    db.orders.push(o);
+    confirmOrder(db, o, sale.method, tendered);
+    save();
+    emit(o, "INSERT");
+    return delay(o, 40);
   },
   async setOrderStatus(orderId, status) {
     requireRole("cashier", "owner", "admin");
@@ -660,7 +699,7 @@ export const demoApi: Api = {
       out.push({
         job_id: j.id, is_reprint: j.is_reprint,
         ticket: {
-          serial: o.serial!, table_number: o.table_number, table_label: o.table_label, payment_method: o.payment_method,
+          serial: o.serial!, channel: o.channel ?? "table", table_number: o.table_number, table_label: o.table_label, payment_method: o.payment_method,
           total_cents: o.total_cents, customer_note: o.customer_note, confirmed_at: o.confirmed_at, items: o.items,
         },
       });

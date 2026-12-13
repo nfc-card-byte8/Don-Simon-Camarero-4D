@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import { resetDemo } from "@/lib/api-demo";
 import { CARD_ENABLED, IS_DEMO, PAYMENTS_URL, SITE_URL, STRIPE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/config";
 import { friendlyError } from "@/lib/errors";
-import { dateTime, minutesAgo, money } from "@/lib/format";
+import { dateTime, methodLabel, minutesAgo, money, placeLabel } from "@/lib/format";
 import type { Order, PrintJob } from "@/lib/types";
 import { ErrorBox, PageHeader, Spinner, StatusChip } from "@/components/ui";
 import { SettingsForm } from "./Ajustes";
@@ -66,8 +66,8 @@ export default function Sistema() {
             <tbody className="divide-y divide-line">
               {pending.map((o) => (
                 <tr key={o.id}>
-                  <td className="px-4 py-2">Mesa {o.table_number}</td>
-                  <td>{o.payment_method === "cash" ? "Efectivo" : "Tarjeta"}</td>
+                  <td className="px-4 py-2">{placeLabel(o)}</td>
+                  <td>{methodLabel(o.payment_method)}</td>
                   <td className={minutesAgo(o.created_at) > 30 ? "text-red-700" : "text-muted"}>hace {minutesAgo(o.created_at)} min</td>
                   <td><StatusChip status={o.status} /></td>
                   <td className="px-4 text-right">{money(o.total_cents)}</td>

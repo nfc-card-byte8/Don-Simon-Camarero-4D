@@ -1,6 +1,6 @@
 // Generación de PDF en el navegador (sin servidor): comanda individual e informes
 // diario / mensual / anual. jsPDF se carga bajo demanda para no pesar en la carta.
-import { ddmmyyyy, money, MONTHS_ES, time, dateTime } from "./format";
+import { ddmmyyyy, methodLabel, money, MONTHS_ES, placeLabel, time, dateTime } from "./format";
 import type {
   Order, ProductSalesRow, ReportDailyRow, ReportMonthlyRow, ReportOrderRow, ReportTotals, ReportYearlyRow,
 } from "./types";
@@ -14,7 +14,10 @@ async function newDoc(format: "a4" | [number, number] = "a4") {
 }
 
 const BRAND: [number, number, number] = [180, 64, 26];
-const methodEs = (m: string) => (m === "cash" ? "Efectivo" : "Tarjeta");
+const methodEs = methodLabel;
+/** Columna "Origen" de los informes: nº de mesa, Barra o Llevar (+ "· caja" si se pidió en caja). */
+const originEs = (r: ReportOrderRow) =>
+  (r.channel === "bar" ? "Barra" : r.channel === "takeaway" ? "Llevar" : `Mesa ${r.table_number ?? "?"}`) + (r.from_till && r.channel === "table" ? " · caja" : "");
 const statusEs: Record<string, string> = { confirmed: "En cocina", ready: "Listo", served: "Servido", cancelled: "ANULADO", pending: "Pendiente" };
 
 function header(doc: Doc, restaurant: string, title: string, subtitle: string) {
@@ -56,7 +59,9 @@ function totalsBlock(doc: Doc, autoTable: AT, t: ReportTotals, y: number) {
     body: [
       ["Comandas", String(t.orders_count), "Total ventas", money(t.total_cents)],
       ["Base imponible", money(t.net_cents), "IVA", money(t.vat_cents)],
-      ["Efectivo", money(t.cash_cents), "Tarjeta", money(t.card_cents)],
+      ["Efectivo", money(t.cash_cents), "Datáfono", money(t.terminal_cents ?? 0)],
+      ["Tarjeta online", money(t.card_cents), "Mesas", money(t.table_cents ?? 0)],
+      ["Barra", money(t.bar_cents ?? 0), "Para llevar", money(t.takeaway_cents ?? 0)],
       ["Ticket medio", money(t.avg_ticket_cents), "Anuladas", `${t.cancelled_count} (${money(t.cancelled_cents)})`],
     ],
   });
@@ -82,7 +87,7 @@ function productsTable(doc: Doc, autoTable: AT, rows: ProductSalesRow[], y: numb
 /** Registro de una comanda (A4). */
 export async function pdfOrder(o: Order, restaurant: string) {
   const { doc, autoTable } = await newDoc();
-  header(doc, restaurant, `Comanda ${o.serial ?? ""}`, `Mesa ${o.table_number}${o.table_label ? ` (${o.table_label})` : ""} · ${methodEs(o.payment_method)} · ${statusEs[o.status]}`);
+  header(doc, restaurant, `Comanda ${o.serial ?? ""}`, `${placeLabel(o, true)}${o.created_by ? " (pedido en caja)" : ""} · ${methodEs(o.payment_method)} · ${statusEs[o.status]}`);
   autoTable(doc, {
     startY: 40,
     headStyles: { fillColor: BRAND },
@@ -132,9 +137,9 @@ export async function pdfDay(date: string, restaurant: string, day: ReportDailyR
     startY: y + 2,
     headStyles: { fillColor: BRAND },
     styles: { fontSize: 8.5 },
-    head: [["Nº comanda", "Hora", "Mesa", "Pago", "Estado", "Uds.", "Base", "IVA", "Total"]],
+    head: [["Nº comanda", "Hora", "Origen", "Pago", "Estado", "Uds.", "Base", "IVA", "Total"]],
     body: orders.map((r) => [
-      r.serial, time(r.confirmed_at), String(r.table_number), methodEs(r.payment_method), statusEs[r.status],
+      r.serial, time(r.confirmed_at), originEs(r), methodEs(r.payment_method), statusEs[r.status],
       String(r.items_count), money(r.net_cents), money(r.vat_cents), money(r.total_cents),
     ]),
     columnStyles: { 5: { halign: "right" }, 6: { halign: "right" }, 7: { halign: "right" }, 8: { halign: "right" } },
@@ -161,12 +166,12 @@ export async function pdfMonth(month: string, restaurant: string, total: ReportM
     startY: y + 2,
     headStyles: { fillColor: BRAND },
     styles: { fontSize: 8.5 },
-    head: [["Día", "Comandas", "Efectivo", "Tarjeta", "Base", "IVA", "Total", "Anuladas"]],
+    head: [["Día", "Comandas", "Efectivo", "Datáfono", "T. online", "Barra/llevar", "IVA", "Total", "Anul."]],
     body: days.map((d) => [
-      ddmmyyyy(d.service_date), String(d.orders_count), money(d.cash_cents), money(d.card_cents),
-      money(d.net_cents), money(d.vat_cents), money(d.total_cents), String(d.cancelled_count),
+      ddmmyyyy(d.service_date), String(d.orders_count), money(d.cash_cents), money(d.terminal_cents ?? 0), money(d.card_cents),
+      money((d.bar_cents ?? 0) + (d.takeaway_cents ?? 0)), money(d.vat_cents), money(d.total_cents), String(d.cancelled_count),
     ]),
-    columnStyles: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => [i, { halign: "right" as const }])),
+    columnStyles: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((i) => [i, { halign: "right" as const }])),
   });
   y = lastY(doc) + 8;
   productsTable(doc, autoTable, products, y);
@@ -186,12 +191,12 @@ export async function pdfYear(year: number, restaurant: string, total: ReportYea
     startY: y + 2,
     headStyles: { fillColor: BRAND },
     styles: { fontSize: 8.5 },
-    head: [["Mes", "Comandas", "Efectivo", "Tarjeta", "Base", "IVA", "Total", "Anuladas"]],
+    head: [["Mes", "Comandas", "Efectivo", "Datáfono", "T. online", "Barra/llevar", "IVA", "Total", "Anul."]],
     body: months.map((m) => [
-      `${MONTHS_ES[Number(m.month.slice(5, 7)) - 1]}`, String(m.orders_count), money(m.cash_cents), money(m.card_cents),
-      money(m.net_cents), money(m.vat_cents), money(m.total_cents), String(m.cancelled_count),
+      `${MONTHS_ES[Number(m.month.slice(5, 7)) - 1]}`, String(m.orders_count), money(m.cash_cents), money(m.terminal_cents ?? 0), money(m.card_cents),
+      money((m.bar_cents ?? 0) + (m.takeaway_cents ?? 0)), money(m.vat_cents), money(m.total_cents), String(m.cancelled_count),
     ]),
-    columnStyles: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => [i, { halign: "right" as const }])),
+    columnStyles: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((i) => [i, { halign: "right" as const }])),
   });
   y = lastY(doc) + 8;
   productsTable(doc, autoTable, products.slice(0, 40), y);
@@ -200,5 +205,5 @@ export async function pdfYear(year: number, restaurant: string, total: ReportYea
 }
 
 export function emptyTotals(): ReportTotals {
-  return { orders_count: 0, total_cents: 0, net_cents: 0, vat_cents: 0, cash_cents: 0, card_cents: 0, avg_ticket_cents: 0, cancelled_count: 0, cancelled_cents: 0 };
+  return { orders_count: 0, total_cents: 0, net_cents: 0, vat_cents: 0, cash_cents: 0, card_cents: 0, terminal_cents: 0, table_cents: 0, bar_cents: 0, takeaway_cents: 0, avg_ticket_cents: 0, cancelled_count: 0, cancelled_cents: 0 };
 }

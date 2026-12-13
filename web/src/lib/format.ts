@@ -51,3 +51,23 @@ export function randomToken(bytes = 12): string {
   crypto.getRandomValues(a);
   return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+// --- Origen y forma de pago, en palabras de la caja ---
+type Place = { channel?: "table" | "bar" | "takeaway" | null; table_number?: number | null; table_label?: string | null };
+
+/** "Mesa 3", "Barra" o "Para llevar". */
+export function placeLabel(o: Place, withLabel = false): string {
+  const ch = o.channel ?? "table";
+  if (ch === "bar") return "Barra";
+  if (ch === "takeaway") return "Para llevar";
+  return `Mesa ${o.table_number ?? "?"}${withLabel && o.table_label ? ` (${o.table_label})` : ""}`;
+}
+
+/** Texto corto para el círculo de la tarjeta: nº de mesa, "B" o "LL". */
+export function placeBadge(o: Place): string {
+  const ch = o.channel ?? "table";
+  return ch === "bar" ? "B" : ch === "takeaway" ? "LL" : String(o.table_number ?? "?");
+}
+
+export const METHOD_ES: Record<string, string> = { cash: "Efectivo", card: "Tarjeta online", terminal: "Datáfono" };
+export const methodLabel = (m: string) => METHOD_ES[m] ?? m;

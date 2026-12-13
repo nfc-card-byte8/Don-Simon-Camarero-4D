@@ -1,5 +1,5 @@
 import type {
-  Allergen, CartLine, Category, DinerOrder, Menu, NewStaff, Order, OrderStatus, PaymentMethod,
+  Allergen, CartLine, Category, CounterSale, DinerOrder, Menu, NewStaff, Order, OrderStatus, PaymentMethod,
   ClaimedJob, LoginStaff, PrintJob, Product, ProductSalesRow, ReportDailyRow, ReportMonthlyRow, ReportOrderRow,
   ReportYearlyRow, Settings, StaffMember, StaffRole, TableInfo, TableRow,
 } from "./types";
@@ -50,6 +50,8 @@ export interface Api {
   getOrder(id: string): Promise<Order | null>;
   subscribeOrders(onChange: (evt: { type: "INSERT" | "UPDATE" | "DELETE"; id: string; status?: OrderStatus; payment_method?: PaymentMethod }) => void): () => void;
   confirmCash(orderId: string): Promise<void>;
+  /** Pedido formado en la caja (barra, para llevar o mesa) y cobrado en el acto. Devuelve la comanda ya numerada. */
+  createCounterOrder(sale: CounterSale): Promise<Order>;
   setOrderStatus(orderId: string, status: "ready" | "served"): Promise<void>;
   cancelOrder(orderId: string, reason: string): Promise<void>;
   requestReprint(orderId: string): Promise<void>;

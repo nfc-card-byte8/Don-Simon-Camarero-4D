@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
-import { ddmmyyyy, money, MONTHS_ES, time, todayISO } from "@/lib/format";
+import { ddmmyyyy, methodLabel, money, MONTHS_ES, placeLabel, time, todayISO } from "@/lib/format";
 import { emptyTotals, pdfDay, pdfMonth, pdfYear } from "@/lib/pdf";
 import type { ProductSalesRow, ReportDailyRow, ReportMonthlyRow, ReportOrderRow, ReportTotals, ReportYearlyRow } from "@/lib/types";
 import { ErrorBox, PageHeader, Spinner, StatusChip } from "@/components/ui";
@@ -42,9 +42,13 @@ function Kpis({ t }: { t: ReportTotals }) {
     ["Comandas", String(t.orders_count)],
     ["Ticket medio", money(t.avg_ticket_cents)],
     ["Efectivo", money(t.cash_cents)],
-    ["Tarjeta", money(t.card_cents)],
+    ["Datáfono", money(t.terminal_cents ?? 0)],
+    ["Tarjeta online", money(t.card_cents)],
     ["Base imponible", money(t.net_cents)],
     ["IVA", money(t.vat_cents)],
+    ["Mesas", money(t.table_cents ?? 0)],
+    ["Barra", money(t.bar_cents ?? 0)],
+    ["Para llevar", money(t.takeaway_cents ?? 0)],
     ["Anuladas", `${t.cancelled_count} · ${money(t.cancelled_cents)}`],
   ];
   return (
@@ -121,13 +125,14 @@ function DayReport({ name }: { name: string }) {
             <div className="card overflow-x-auto">
               <h3 className="border-b border-line px-4 py-3 font-semibold">Comandas del {ddmmyyyy(date)}</h3>
               <table className="w-full text-sm">
-                <thead className="text-left text-xs uppercase text-muted"><tr><th className="px-4 py-2">Nº</th><th>Hora</th><th>Mesa</th><th>Pago</th><th>Estado</th><th className="px-4 text-right">Total</th></tr></thead>
+                <thead className="text-left text-xs uppercase text-muted"><tr><th className="px-4 py-2">Nº</th><th>Hora</th><th>Origen</th><th>Pago</th><th>Estado</th><th className="px-4 text-right">Total</th></tr></thead>
                 <tbody className="divide-y divide-line">
                   {orders.map((o) => (
                     <tr key={o.order_id}>
                       <td className="px-4 py-2 font-mono text-xs"><Link className="hover:underline" href={`/panel/comanda/${o.order_id}`}>{o.serial}</Link></td>
-                      <td>{time(o.confirmed_at)}</td><td>{o.table_number}</td>
-                      <td>{o.payment_method === "cash" ? "Efectivo" : "Tarjeta"}</td>
+                      <td>{time(o.confirmed_at)}</td>
+                      <td>{placeLabel(o)}{o.from_till && o.channel === "table" && <span className="ml-1 text-xs text-muted">· caja</span>}</td>
+                      <td>{methodLabel(o.payment_method)}</td>
                       <td><StatusChip status={o.status} /></td>
                       <td className="px-4 text-right font-semibold tabular-nums">{money(o.total_cents)}</td>
                     </tr>
@@ -217,7 +222,7 @@ function PeriodTable({ title, rows }: { title: string; rows: { key: string; labe
       <h3 className="border-b border-line px-4 py-3 font-semibold">{title}</h3>
       <table className="w-full text-sm">
         <thead className="text-left text-xs uppercase text-muted">
-          <tr><th className="px-4 py-2" /><th className="text-right">Comandas</th><th className="text-right">Efectivo</th><th className="text-right">Tarjeta</th><th className="px-4 text-right">Total</th></tr>
+          <tr><th className="px-4 py-2" /><th className="text-right">Comandas</th><th className="text-right">Efectivo</th><th className="text-right">Datáfono</th><th className="text-right">T. online</th><th className="px-4 text-right">Total</th></tr>
         </thead>
         <tbody className="divide-y divide-line">
           {rows.map((r) => (
@@ -225,11 +230,12 @@ function PeriodTable({ title, rows }: { title: string; rows: { key: string; labe
               <td className="px-4 py-2 capitalize">{r.label}</td>
               <td className="text-right tabular-nums">{r.t.orders_count}</td>
               <td className="text-right tabular-nums">{money(r.t.cash_cents)}</td>
+              <td className="text-right tabular-nums">{money(r.t.terminal_cents ?? 0)}</td>
               <td className="text-right tabular-nums">{money(r.t.card_cents)}</td>
               <td className="px-4 text-right font-semibold tabular-nums">{money(r.t.total_cents)}</td>
             </tr>
           ))}
-          {!rows.length && <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">Sin ventas en este periodo</td></tr>}
+          {!rows.length && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">Sin ventas en este periodo</td></tr>}
         </tbody>
       </table>
     </div>

@@ -1,12 +1,13 @@
 "use client";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { money, time } from "@/lib/format";
+import { methodLabel, money, placeLabel, time } from "@/lib/format";
 import type { Order, Ticket } from "@/lib/types";
 
 export function orderToTicket(o: Order): Ticket {
   return {
     serial: o.serial ?? "(sin número)",
+    channel: o.channel ?? "table",
     table_number: o.table_number,
     table_label: o.table_label,
     payment_method: o.payment_method,
@@ -25,10 +26,10 @@ export function TicketView({ ticket, reprint, name = "Don Simón" }: { ticket: T
       <div className="text-center font-bold">COMANDA {ticket.serial}</div>
       {reprint && <div className="text-center font-bold">** REIMPRESIÓN **</div>}
       <div className="mt-1 flex justify-between border-b border-dashed border-black pb-1">
-        <span className="text-[18px] font-bold">MESA {ticket.table_number}</span>
+        <span className="text-[18px] font-bold uppercase">{placeLabel(ticket)}</span>
         <span className="self-end">{time(ticket.confirmed_at)}</span>
       </div>
-      {ticket.table_label && <div>{ticket.table_label}</div>}
+      {(ticket.channel ?? "table") === "table" && ticket.table_label && <div>{ticket.table_label}</div>}
       <ul className="my-1 border-b border-dashed border-black pb-1">
         {ticket.items.map((i, k) => (
           <li key={k} className="py-0.5">
@@ -42,7 +43,7 @@ export function TicketView({ ticket, reprint, name = "Don Simón" }: { ticket: T
       </ul>
       {ticket.customer_note && <div className="border-b border-dashed border-black pb-1">NOTA: {ticket.customer_note}</div>}
       <div className="mt-1 flex justify-between">
-        <span>{ticket.payment_method === "cash" ? "EFECTIVO" : "TARJETA"} · PAGADO</span>
+        <span className="uppercase">{methodLabel(ticket.payment_method)} · PAGADO</span>
         <span className="font-bold">{money(ticket.total_cents)}</span>
       </div>
     </div>

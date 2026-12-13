@@ -1,6 +1,9 @@
 export type StaffRole = "admin" | "owner" | "cashier";
 export type OrderStatus = "pending" | "confirmed" | "ready" | "served" | "cancelled";
-export type PaymentMethod = "cash" | "card";
+/** cash = efectivo · card = tarjeta online (Stripe, desde la mesa) · terminal = datáfono del local (barra). */
+export type PaymentMethod = "cash" | "card" | "terminal";
+/** Origen del pedido: desde la mesa (QR/NFC), en barra o para llevar. */
+export type OrderChannel = "table" | "bar" | "takeaway";
 
 export interface Settings {
   name: string;
@@ -76,8 +79,10 @@ export interface OrderItem {
 
 export interface Order {
   id: string;
-  table_id: string;
-  table_number: number;
+  channel: OrderChannel;
+  /** null en barra / para llevar. */
+  table_id: string | null;
+  table_number: number | null;
   table_label: string | null;
   status: OrderStatus;
   payment_method: PaymentMethod;
@@ -93,6 +98,8 @@ export interface Order {
   served_at: string | null;
   cancelled_at: string | null;
   cancel_reason: string | null;
+  /** Personal que la creó desde la caja (null/ausente = la pidió el comensal). */
+  created_by?: string | null;
   items: OrderItem[];
 }
 
@@ -105,6 +112,18 @@ export interface DinerOrder {
   total_cents: number;
   created_at: string;
   items: OrderItem[];
+}
+
+/** Pedido que forma y cobra el personal en la caja (barra, para llevar o en una mesa). */
+export interface CounterSale {
+  channel: OrderChannel;
+  /** Obligatorio si channel = "table" (cliente sentado que no usa el móvil). */
+  table_id?: string | null;
+  method: Exclude<PaymentMethod, "card">;
+  items: CartLine[];
+  note: string;
+  /** Sólo efectivo, opcional: lo que entrega el cliente. */
+  tendered_cents?: number | null;
 }
 
 export interface CartLine {
@@ -140,7 +159,8 @@ export interface ReportOrderRow {
   serial: string;
   service_date: string;
   daily_number: number;
-  table_number: number;
+  channel: OrderChannel;
+  table_number: number | null;
   status: OrderStatus;
   payment_method: PaymentMethod;
   total_cents: number;
@@ -152,6 +172,8 @@ export interface ReportOrderRow {
   confirmed_at: string | null;
   cancel_reason: string | null;
   confirmed_by_name: string | null;
+  /** Creada desde la caja (no desde el móvil del comensal). */
+  from_till?: boolean;
 }
 
 export interface ReportTotals {
@@ -160,7 +182,13 @@ export interface ReportTotals {
   net_cents: number;
   vat_cents: number;
   cash_cents: number;
+  /** Tarjeta online (Stripe). */
   card_cents: number;
+  /** Datáfono del local. */
+  terminal_cents: number;
+  table_cents: number;
+  bar_cents: number;
+  takeaway_cents: number;
   avg_ticket_cents: number;
   cancelled_count: number;
   cancelled_cents: number;
@@ -202,7 +230,8 @@ export interface LoginStaff {
 /** Ticket que devuelve claim_print_jobs (lo que va impreso en la comanda). */
 export interface Ticket {
   serial: string;
-  table_number: number;
+  channel: OrderChannel;
+  table_number: number | null;
   table_label: string | null;
   payment_method: PaymentMethod;
   total_cents: number;

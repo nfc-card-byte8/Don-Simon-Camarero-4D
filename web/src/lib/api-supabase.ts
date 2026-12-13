@@ -30,7 +30,8 @@ function mapOrder(r: Row): Order {
   return {
     ...(r as unknown as Order),
     vat_rate: Number(r.vat_rate),
-    table_number: t.number as number,
+    channel: (r.channel as Order["channel"]) ?? "table",
+    table_number: (t.number as number) ?? null,
     table_label: (t.label as string) ?? null,
     items,
   };
@@ -176,6 +177,21 @@ export const supabaseApi: Api = {
   },
   async confirmCash(orderId) {
     check(await supabase().rpc("confirm_cash_payment", { p_order_id: orderId }));
+  },
+  async createCounterOrder(sale) {
+    const row = check(
+      await supabase().rpc("create_counter_order", {
+        p_channel: sale.channel,
+        p_payment_method: sale.method,
+        p_items: sale.items.map((i) => ({ product_id: i.product_id, quantity: i.quantity, notes: i.notes?.trim() || null })),
+        p_customer_note: sale.note.trim() || null,
+        p_tendered_cents: sale.method === "cash" ? (sale.tendered_cents ?? null) : null,
+        p_table_id: sale.channel === "table" ? (sale.table_id ?? null) : null,
+      }),
+    ) as Row;
+    const order = await supabaseApi.getOrder(row.id as string);
+    if (!order) throw new Error("ORDER_NOT_FOUND");
+    return order;
   },
   async setOrderStatus(orderId, status) {
     check(await supabase().rpc("set_order_status", { p_order_id: orderId, p_status: status }));
