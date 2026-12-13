@@ -9,6 +9,7 @@ import type {
   Allergen, Category, ClaimedJob, Order, OrderStatus, PrintJob, Product, ProductSalesRow, ReportDailyRow,
   ReportMonthlyRow, ReportOrderRow, ReportTotals, ReportYearlyRow, Settings, StaffMember, StaffRole, TableRow,
 } from "./types";
+import { CARTA_DON_SIMON } from "./carta-don-simon";
 
 interface Payment { order_id: string; method: "cash" | "card"; amount_cents: number; status: "succeeded" }
 interface DB {
@@ -26,7 +27,7 @@ interface DB {
 
 const KEY = "dsc-demo-db";
 const SESSION_KEY = "dsc-demo-session";
-const VERSION = 2; // subir al cambiar los datos de ejemplo (resetea la demo guardada)
+const VERSION = 3; // subir al cambiar los datos de ejemplo (resetea la demo guardada)
 
 const ALLERGENS: Allergen[] = [
   ["gluten", "Gluten", "Gluten"], ["crustaceans", "Crustáceos", "Crustaceans"], ["eggs", "Huevos", "Eggs"],
@@ -48,30 +49,24 @@ function seed(): DB {
   const cat = (name_es: string, name_en: string, sort_order: number): Category => ({
     id: uid(), name_es, name_en, description_es: null, description_en: null, sort_order, active: true,
   });
-  const bebidas = cat("Bebidas", "Drinks", 1);
-  const tapas = cat("Tapas", "Tapas", 2);
-  const raciones = cat("Raciones", "Sharing plates", 3);
-  const postres = cat("Postres", "Desserts", 4);
+  // Carta real de Don Simón (lib/carta-don-simon.ts). Sin precio = oculto hasta que el dueño lo ponga.
+  const categories: Category[] = [];
+  const products: Product[] = [];
   let order = 0;
-  const prod = (c: Category, name_es: string, name_en: string, price: number, allergens: string[] = [], d_es: string | null = null, d_en: string | null = null): Product => ({
-    id: uid(), category_id: c.id, name_es, name_en, description_es: d_es, description_en: d_en,
-    price_cents: price, image_url: null, available: true, active: true, sort_order: ++order, allergens,
+  CARTA_DON_SIMON.forEach((cc, ci) => {
+    const c = cat(cc.name_es, cc.name_en ?? cc.name_es, ci + 1);
+    c.description_es = cc.description_es;
+    c.description_en = cc.description_en;
+    categories.push(c);
+    for (const p of cc.products) {
+      products.push({
+        id: uid(), category_id: c.id, name_es: p.name_es, name_en: p.name_en, description_es: p.description_es,
+        description_en: p.description_en, price_cents: p.price_cents ?? 0, image_url: p.image_url, available: true,
+        active: p.price_cents != null, sort_order: ++order, allergens: p.allergens,
+      });
+    }
   });
-  const products = [
-    prod(bebidas, "Caña", "Small beer", 200, ["gluten"]),
-    prod(bebidas, "Copa de vino tinto", "Glass of red wine", 300, ["sulphites"], "Rioja crianza", "Rioja crianza"),
-    prod(bebidas, "Refresco", "Soft drink", 250),
-    prod(bebidas, "Agua mineral", "Mineral water", 150),
-    prod(tapas, "Patatas bravas", "Spicy potatoes", 550, ["eggs"], "Con salsa brava casera y alioli", "With homemade spicy sauce and aioli"),
-    prod(tapas, "Croquetas de jamón", "Ham croquettes", 750, ["gluten", "milk", "eggs"], "6 unidades", "6 pieces"),
-    prod(tapas, "Gambas al ajillo", "Garlic prawns", 950, ["crustaceans"]),
-    prod(tapas, "Pimientos de Padrón", "Padrón peppers", 600),
-    prod(raciones, "Tortilla de patatas", "Spanish omelette", 900, ["eggs"], "Jugosa, con cebolla", "Juicy, with onion"),
-    prod(raciones, "Calamares a la romana", "Fried squid rings", 1200, ["gluten", "molluscs", "eggs"]),
-    prod(raciones, "Tabla de ibéricos", "Iberian cold cuts board", 1600, [], "Jamón, lomo y chorizo", "Ham, loin and chorizo"),
-    prod(postres, "Tarta de queso", "Cheesecake", 500, ["milk", "eggs", "gluten"]),
-    prod(postres, "Flan casero", "Homemade flan", 450, ["milk", "eggs"]),
-  ];
+  const sellable = products.filter((p) => p.active);
   // 31 mesas: 1-24 en sala, 25-31 en terraza.
   const tables: TableRow[] = Array.from({ length: 31 }, (_, i) => i + 1).map((n) => ({
     id: uid(), number: n, label: n >= 25 ? `Terraza ${n - 24}` : null, token: `demo-mesa-${n}`, active: true,
@@ -84,7 +79,7 @@ function seed(): DB {
   const db: DB = {
     v: VERSION,
     settings: { name: "Don Simón", timezone: "Europe/Madrid", currency: "EUR", vat_rate: 10, day_cutoff_hour: 0, ordering_enabled: true, card_order_ttl_minutes: 30 },
-    categories: [bebidas, tapas, raciones, postres], products, tables, orders: [], payments: [], print_jobs: [], counters: {}, staff,
+    categories, products, tables, orders: [], payments: [], print_jobs: [], counters: {}, staff,
   };
   // Histórico de ejemplo (últimos ~60 días) para que los informes tengan datos.
   let rnd = 42;
@@ -97,7 +92,7 @@ function seed(): DB {
       const created = new Date(base);
       created.setHours(12 + Math.floor(rand() * 10), Math.floor(rand() * 60), 0, 0);
       const items = Array.from({ length: 1 + Math.floor(rand() * 4) }, () => {
-        const p = products[Math.floor(rand() * products.length)];
+        const p = sellable[Math.floor(rand() * sellable.length)];
         return { id: uid(), product_name: p.name_es, unit_price_cents: p.price_cents, quantity: 1 + Math.floor(rand() * 3), notes: null };
       });
       const total = items.reduce((s, i) => s + i.unit_price_cents * i.quantity, 0);
