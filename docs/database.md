@@ -116,6 +116,13 @@ Ejemplo: `supabase.from('report_daily').select('*').gte('service_date','2026-12-
 
 ## Puesta en marcha
 
+**Sin instalar nada (recomendado para un proyecto nuevo):** Supabase → SQL Editor → pegar
+`supabase/instalar-supabase.sql` entero → Run. Incluye todas las migraciones, la carta real y las
+mesas 1–31, cada parte en su propia transacción. Se regenera con `scripts/build-instalar-supabase.sh`
+cada vez que se añada una migración (no editarlo a mano).
+
+Con la CLI:
+
 ```bash
 supabase link --project-ref <ref>
 supabase db push            # aplica las migraciones
