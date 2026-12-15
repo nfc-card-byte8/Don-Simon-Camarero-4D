@@ -48,10 +48,7 @@ begin
   assert r is null, 'estado con token falso no devuelve nada';
 
   -- pedido con tarjeta
-  -- con tarjeta el nombre es obligatorio (se pide antes de pagar)
-  begin perform public.create_order(tok, 'card',
-          jsonb_build_array(jsonb_build_object('product_id', (select v from t_ctx where k='p_cana'), 'quantity', 1)), null, '   ');
-        assert false, 'tarjeta sin nombre'; exception when raise_exception then null; end;
+  -- el nombre es opcional (si viene, se limpia y se guarda)
   select * into r from public.create_order(tok, 'card',
     jsonb_build_array(jsonb_build_object('product_id', (select v from t_ctx where k='p_cana'), 'quantity', 1)), null,
     E'  Ana \t  María  ');
@@ -84,9 +81,7 @@ end $$;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 do $$ declare r record; n int; begin
   select count(*) into n from public.orders; assert n = 2, 'cajero ve pedidos';
-  -- efectivo de mesa: la caja tiene que poner el nombre al cobrar
-  begin perform public.confirm_cash_payment((select v::uuid from t_ctx where k='cash_order'));
-        assert false, 'cobro sin nombre'; exception when raise_exception then null; end;
+  -- efectivo de mesa: la caja puede poner el nombre al cobrar (opcional)
   select * into r from public.confirm_cash_payment((select v::uuid from t_ctx where k='cash_order'), ' Juan ');
   assert r.status = 'confirmed' and r.daily_number = 1, 'confirmado con nº 1';
   assert r.customer_name = 'Juan', 'nombre puesto por la caja';
@@ -148,6 +143,23 @@ do $$ declare r record; n int; begin
   select * into r from public.report_monthly; assert r.orders_count = 1;
   select * into r from public.report_yearly;  assert r.total_cents = 1700;
   select count(*) into n from public.report_product_sales_daily; assert n = 2;
+end $$;
+
+-- ===================== NOMBRE OPCIONAL =====================
+-- Pedido de mesa sin nombre (efectivo y tarjeta) y cobro en caja sin nombre.
+reset role;
+do $$ declare tok text := (select v from t_ctx where k='token'); r record; oid uuid; begin
+  set local role anon;
+  select * into r from public.create_order(tok, 'card',
+    jsonb_build_array(jsonb_build_object('product_id', (select v from t_ctx where k='p_bravas'), 'quantity', 1)), null, '   ');
+  assert r.order_id is not null, 'tarjeta sin nombre permitida';
+  select * into r from public.create_order(tok, 'cash',
+    jsonb_build_array(jsonb_build_object('product_id', (select v from t_ctx where k='p_bravas'), 'quantity', 1)));
+  oid := r.order_id;
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
+  select * into r from public.confirm_cash_payment(oid);
+  assert r.status = 'confirmed' and r.customer_name is null, 'cobro en efectivo sin nombre';
 end $$;
 
 -- ===================== CONCURRENCIA DEL CONTADOR =====================

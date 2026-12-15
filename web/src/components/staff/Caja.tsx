@@ -539,38 +539,29 @@ function CardIcon() {
 }
 
 /**
- * Cobro en efectivo: la caja confirma o escribe el nombre del cliente
- * (obligatorio en pedidos de mesa; si el comensal ya lo puso, viene relleno).
+ * Cobro en efectivo: la caja puede escribir el nombre del cliente (opcional;
+ * si el comensal ya lo puso, viene relleno).
  */
 function CashConfirm({ o, onConfirm, onCancel }: { o: Order; onConfirm: (name: string) => Promise<void>; onCancel: () => void }) {
   const [name, setName] = useState(o.customer_name ?? "");
-  const [nudge, setNudge] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  const required = (o.channel ?? "table") === "table";
-  const missing = required && !cleanName(name);
   return (
     <div className="w-full space-y-2">
       <div>
-        <label htmlFor={`name-${o.id}`} className="sr-only">Nombre del cliente</label>
+        <label htmlFor={`name-${o.id}`} className="sr-only">Nombre del cliente (opcional)</label>
         <input
-          ref={input}
           id={`name-${o.id}`}
-          className={`input py-2 text-sm ${nudge && missing ? "border-brand ring-2 ring-brand/25" : ""}`}
-          placeholder={required ? "Nombre del cliente" : "Nombre del cliente (opcional)"}
+          className="input py-2 text-sm"
+          placeholder="Nombre del cliente (opcional)"
           autoComplete="off"
           autoCapitalize="words"
           maxLength={40}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          aria-invalid={nudge && missing}
         />
-        {nudge && missing && <p className="mt-1 text-xs font-semibold text-brand">Pregunta el nombre al cliente para cobrar</p>}
       </div>
       <div className="flex gap-2">
         <ConfirmButton
           label={`Cobrado ${money(o.total_cents)}`}
-          blocked={missing}
-          onBlocked={() => { setNudge(true); input.current?.focus(); }}
           onConfirm={() => onConfirm(cleanName(name))}
         />
         <button className="btn-ghost" onClick={onCancel}>Anular</button>
