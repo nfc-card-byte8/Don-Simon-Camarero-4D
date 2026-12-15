@@ -42,6 +42,25 @@ export default function CardPayment(props: Props) {
     };
   }, [props.orderId, props.token, props.lang]);
 
+  // Si Stripe.js no carga (bloqueador de anuncios, sin red, o la clave publicable
+  // no es válida: p. ej. se pegó la sk_ en vez de la pk_), useStripe() se queda en
+  // null y el botón «Pagar» sale gris sin explicación. Mostramos el motivo.
+  useEffect(() => {
+    if (IS_DEMO) return;
+    let cancel = false;
+    getStripe().then(
+      (s) => !cancel && !s && setError(props.lang === "es" ? "No se pudo cargar Stripe." : "Could not load Stripe."),
+      (e: unknown) =>
+        !cancel &&
+        setError(
+          `${props.lang === "es" ? "No se pudo cargar el pago con tarjeta" : "Could not load card payment"}: ${e instanceof Error ? e.message : String(e)}`,
+        ),
+    );
+    return () => {
+      cancel = true;
+    };
+  }, [props.lang]);
+
   if (error) return <ErrorBox>{error}</ErrorBox>;
   if (!secret) return <div className="flex justify-center py-6 text-muted"><Spinner /></div>;
   if (IS_DEMO) return <DemoPay {...props} />;
@@ -98,7 +117,10 @@ function StripeForm({ t, amount, onPaid, lang, clientSecret }: Props & { clientS
         options={{ buttonHeight: 48, paymentMethods: { googlePay: "always", applePay: "always", link: "never", amazonPay: "never", paypal: "never" } }}
       />
       {expressReady && <p className="text-center text-xs text-muted">{t.payOther}</p>}
-      <PaymentElement options={{ layout: "tabs", wallets: { applePay: "never", googlePay: "never" } }} />
+      <PaymentElement
+        options={{ layout: "tabs", wallets: { applePay: "never", googlePay: "never" } }}
+        onLoadError={(e) => setError(e.error?.message ?? (lang === "es" ? "No se pudo cargar el formulario de pago" : "Could not load the payment form"))}
+      />
       <ErrorBox>{error}</ErrorBox>
       <button onClick={confirm} disabled={!stripe || busy} className="btn-primary w-full py-4 text-base">
         {busy ? (<><Spinner className="size-4" /> {t.paying}</>) : `${t.pay} ${money(amount)}`}
