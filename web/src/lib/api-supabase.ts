@@ -111,7 +111,11 @@ export const supabaseApi: Api = {
       headers: {
         "Content-Type": "application/json",
         apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        // Las claves nuevas de Supabase (sb_publishable_…) no son JWT: si van como
+        // Bearer, la pasarela de Edge Functions rechaza la llamada sin cabeceras CORS
+        // y el navegador sólo ve «TypeError: Failed to fetch». Sólo la clave anon
+        // antigua (un JWT) se manda también en Authorization.
+        ...(SUPABASE_ANON_KEY.startsWith("sb_") ? {} : { Authorization: `Bearer ${SUPABASE_ANON_KEY}` }),
       },
       body: JSON.stringify({ order_id: orderId, table_token: token }),
     });

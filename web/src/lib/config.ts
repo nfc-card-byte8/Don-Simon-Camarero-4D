@@ -5,7 +5,7 @@ export const SUPABASE_ANON_KEY =
 export const STRIPE_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
 /** Endpoint de la Edge Function que crea el PaymentIntent (por defecto la de Supabase). */
 export const PAYMENTS_URL =
-  process.env.NEXT_PUBLIC_PAYMENTS_URL ?? (SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/create-payment-intent` : "");
+  process.env.NEXT_PUBLIC_PAYMENTS_URL ?? (SUPABASE_URL ? `${SUPABASE_URL.replace(/\/+$/, "")}/functions/v1/create-payment-intent` : "");
 /** Dominio público para los QR/NFC. Si falta se usa el origen actual del navegador. */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "";
 
