@@ -172,6 +172,13 @@ supabase functions deploy create-payment-intent --no-verify-jwt
 supabase functions deploy stripe-webhook --no-verify-jwt
 ```
 
+Sin CLI (como se hizo en el proyecto real): `scripts/bundle-functions.sh` genera
+`supabase/dashboard-bundles/<función>.ts`, un solo archivo por función. En Supabase →
+Edge Functions → Deploy a new function → Via Editor, pegarlo, poner el nombre exacto
+(`create-payment-intent` / `stripe-webhook`), desplegar y en *Settings* desactivar
+**Verify JWT**. Los secretos se ponen en Edge Functions → Secrets. Regenerar y volver
+a pegar cada vez que cambie el código de `supabase/functions/`.
+
 En el SQL editor, programar la caducidad de pedidos con tarjeta sin pagar:
 ```sql
 select cron.schedule('expire-card-orders', '*/10 * * * *', 'select public.expire_stale_card_orders()');
