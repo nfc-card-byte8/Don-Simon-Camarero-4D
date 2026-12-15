@@ -314,10 +314,9 @@ function CartSheet(props: {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- dato guardado en el navegador, se lee tras montar
     setName(localStorage.getItem(NAME_KEY) ?? "");
   }, []);
-  const nameMissing = method === "card" && !cleanName(name);
 
   async function submit() {
-    if (!method || nameMissing) return;
+    if (!method) return;
     setBusy(true);
     setError("");
     try {
@@ -382,11 +381,11 @@ function CartSheet(props: {
           <div>
             <label htmlFor="customer-name" className="mb-1 block text-sm font-semibold">
               {t.nameLabel}
-              {method !== "card" && <span className="ml-1 font-normal text-muted">({t.nameOptional})</span>}
+              <span className="ml-1 font-normal text-muted">({t.nameOptional})</span>
             </label>
             <input
               id="customer-name"
-              className={`input ${nameMissing ? "border-brand ring-2 ring-brand/20" : ""}`}
+              className="input"
               placeholder={t.namePlaceholder}
               autoComplete="given-name"
               autoCapitalize="words"
@@ -394,11 +393,10 @@ function CartSheet(props: {
               maxLength={40}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              aria-invalid={nameMissing}
               aria-describedby="customer-name-hint"
             />
-            <p id="customer-name-hint" className={`mt-1 text-xs ${nameMissing ? "font-semibold text-brand" : "text-muted"}`}>
-              {nameMissing ? t.nameRequiredCard : t.nameHint}
+            <p id="customer-name-hint" className="mt-1 text-xs text-muted">
+              {t.nameHint}
             </p>
           </div>
 
@@ -408,7 +406,7 @@ function CartSheet(props: {
             <span className="text-sm text-muted">{t.total} <span className="text-xs">({t.vatIncluded})</span></span>
             <span className="text-xl font-bold">{money(props.total)}</span>
           </div>
-          <button onClick={submit} disabled={!method || nameMissing || busy} className="btn-primary w-full py-4 text-base">
+          <button onClick={submit} disabled={!method || busy} className="btn-primary w-full py-4 text-base">
             {busy ? (<><Spinner className="size-4" /> {t.sending}</>) : t.send}
           </button>
         </div>
