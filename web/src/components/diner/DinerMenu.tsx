@@ -169,7 +169,12 @@ export default function DinerMenu({ params }: { params: Promise<{ token: string 
         onSubmit={async (method, note, name) => {
           const res = await api.createOrder(token, method, cart.lines, note, name);
           rememberOrder(token, res.order_id);
+          setMyOrders(getMyOrders(token));
           cart.clear();
+          // Next deja esta página montada (oculta) al navegar: si el carrito se
+          // quedara abierto, al volver con «Pedir algo más» tapaba la carta y
+          // bloqueaba el segundo pedido.
+          setCartOpen(false);
           router.push(`/m/${token}/pedido/${res.order_id}`);
         }}
         onStale={load}
@@ -319,6 +324,10 @@ function CartSheet(props: {
       const clean = cleanName(name);
       if (clean) localStorage.setItem(NAME_KEY, clean);
       await props.onSubmit(method, note, clean);
+      // Pedido enviado: dejar el carrito listo para el siguiente pedido de la
+      // misma mesa (antes se quedaba en «Enviando…» y el botón desactivado).
+      setBusy(false);
+      setNote("");
     } catch (e) {
       setError(friendlyError(e, lang));
       // Si algo se agotó, recargar la carta y quitarlo del carrito.
