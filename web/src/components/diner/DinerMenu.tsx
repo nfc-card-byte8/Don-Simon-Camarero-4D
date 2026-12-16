@@ -142,6 +142,9 @@ export default function DinerMenu({ params }: { params: Promise<{ token: string 
           );
         })}
         <p className="mt-6 text-center text-xs text-muted">{t.vatIncluded}</p>
+        <p className="mt-1 text-center text-[11px] text-muted">
+          <Link href="/creditos" className="underline">{lang === "en" ? "Photo credits" : "Créditos de las fotos"}</Link>
+        </p>
       </main>
 
       {canOrder && count > 0 && (

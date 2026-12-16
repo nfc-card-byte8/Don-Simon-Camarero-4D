@@ -80,7 +80,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Empanada de maíz rellena de ternera, patata y especias.",
         "description_en": "Corn-flour empanada filled with beef, potato and spices.",
         "price_cents": 280,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Empanada_colombiana.jpg/500px-Empanada_colombiana.jpg",
         "allergens": [],
         "allergens_pending": false
       },
@@ -90,7 +90,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Empanada de 4 quesos, frita.",
         "description_en": "Four-cheese empanada, fried.",
         "price_cents": 290,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Empanada_de_queso_El_Bosque_Yokohama_02.jpg/500px-Empanada_de_queso_El_Bosque_Yokohama_02.jpg",
         "allergens": [
           "gluten",
           "milk",
@@ -104,7 +104,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Empanada de 4 quesos, horneada.",
         "description_en": "Four-cheese empanada, oven-baked.",
         "price_cents": 290,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Empanada_de_queso_El_Bosque_Yokohama_01.jpg/500px-Empanada_de_queso_El_Bosque_Yokohama_01.jpg",
         "allergens": [
           "gluten",
           "milk",
@@ -118,7 +118,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Empanada de jamón York y queso.",
         "description_en": "Ham and cheese empanada.",
         "price_cents": 280,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Empanadas_argentinas_fritas_de_jam%C3%B3n_y_queso_%28Argentina%29.jpg/500px-Empanadas_argentinas_fritas_de_jam%C3%B3n_y_queso_%28Argentina%29.jpg",
         "allergens": [
           "gluten",
           "milk"
@@ -131,7 +131,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Empanada de queso, tomate cherry y albahaca.",
         "description_en": "Cheese, cherry tomato and basil empanada.",
         "price_cents": 280,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Empanadas_de_carne_%28al_horno%29.jpg/500px-Empanadas_de_carne_%28al_horno%29.jpg",
         "allergens": [
           "gluten",
           "milk"
@@ -188,7 +188,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Yuca (mandioca) rellena de ternera y uvas pasas.",
         "description_en": "Cassava (yuca) filled with beef and raisins.",
         "price_cents": 580,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Carima%C3%B1olas_por_dentro.jpg/500px-Carima%C3%B1olas_por_dentro.jpg",
         "allergens": [],
         "allergens_pending": false
       },
@@ -198,7 +198,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Patata rellena de ternera, aceituna, uvas pasas y huevo.",
         "description_en": "Potato stuffed with beef, olive, raisins and egg.",
         "price_cents": 580,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Papa_rellena_de_Puerto_Rico.jpg/500px-Papa_rellena_de_Puerto_Rico.jpg",
         "allergens": [
           "eggs"
         ],
@@ -246,7 +246,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pollo 2 piezas, yuca frita, arroz frito tres delicias (guisante, zanahoria y huevo), plátano frito y bebida a elegir.",
         "description_en": "2 pieces of chicken, fried cassava, \"three delights\" fried rice (peas, carrot and egg), fried plantain and a drink of your choice.",
         "price_cents": 1590,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Pollo_cinco_sabores_-_Cajamarca.JPG/500px-Pollo_cinco_sabores_-_Cajamarca.JPG",
         "allergens": [
           "gluten",
           "eggs",
@@ -268,7 +268,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pollo 2 piezas, patatas fritas y bebida a elegir.",
         "description_en": "2 pieces of chicken, fries and a drink of your choice.",
         "price_cents": 990,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Fried_chicken333.jpg/500px-Fried_chicken333.jpg",
         "allergens": [
           "gluten"
         ],
@@ -280,7 +280,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "5 alitas broaster, patatas fritas y bebida a elegir.",
         "description_en": "5 broaster wings, fries and a drink of your choice.",
         "price_cents": 800,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fried_Chicken_Wings_%2854282490120%29.jpg/500px-Fried_Chicken_Wings_%2854282490120%29.jpg",
         "allergens": [
           "gluten"
         ],
@@ -292,7 +292,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "5 alitas a la barbacoa, patatas fritas y bebida a elegir.",
         "description_en": "5 BBQ wings, fries and a drink of your choice.",
         "price_cents": 800,
-        "image_url": null,
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Wings-fries-basket.jpg",
         "allergens": [],
         "allergens_pending": true
       },
@@ -302,7 +302,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pollo 3 piezas, patatas fritas y bebida a elegir.",
         "description_en": "3 pieces of chicken, fries and a drink of your choice.",
         "price_cents": 1290,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Korean_fried_chicken_240206.jpg/500px-Korean_fried_chicken_240206.jpg",
         "allergens": [
           "gluten"
         ],
@@ -314,7 +314,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "10 alitas broaster, patatas fritas y bebida a elegir.",
         "description_en": "10 broaster wings, fries and a drink of your choice.",
         "price_cents": 1350,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/French_fries_and_fried_chicken_wings%2C_Everything_with_Fries%2C_Holland_Village%2C_Singapore_-_20121021.jpg/500px-French_fries_and_fried_chicken_wings%2C_Everything_with_Fries%2C_Holland_Village%2C_Singapore_-_20121021.jpg",
         "allergens": [
           "gluten"
         ],
@@ -444,7 +444,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "De maíz, rellena de lechuga, tomate, aguacate, huevo duro y especias.",
         "description_en": "Corn arepa filled with lettuce, tomato, avocado, hard-boiled egg and spices.",
         "price_cents": 700,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Colombian_Food%2C_Arepas.jpg/500px-Colombian_Food%2C_Arepas.jpg",
         "allergens": [
           "eggs"
         ],
@@ -469,7 +469,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "De maíz, rellena de ternera, queso y salsa rosa.",
         "description_en": "Corn arepa filled with beef, cheese and pink sauce.",
         "price_cents": 700,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Arepa_de_carne_mechada.jpg/500px-Arepa_de_carne_mechada.jpg",
         "allergens": [
           "milk",
           "eggs"
@@ -482,7 +482,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "De maíz, rellena de queso.",
         "description_en": "Corn arepa filled with cheese.",
         "price_cents": 450,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Arepa_de_queso_by_jslander.png/500px-Arepa_de_queso_by_jslander.png",
         "allergens": [
           "milk"
         ],
@@ -502,7 +502,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Patacón.",
         "description_en": "Fried green plantain (patacón).",
         "price_cents": 500,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Patacones_con_queso_-_Barranquilla.jpg/500px-Patacones_con_queso_-_Barranquilla.jpg",
         "allergens": [],
         "allergens_pending": false
       },
@@ -526,7 +526,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Rodajas de plátano maduro fritas, doradas y tiernas, con dulzor natural.",
         "description_en": "Fried ripe plantain slices, golden and tender, naturally sweet.",
         "price_cents": 500,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Fried_ripe_plantain.jpg/500px-Fried_ripe_plantain.jpg",
         "allergens": [],
         "allergens_pending": false
       },
@@ -536,7 +536,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Trozos de yuca (mandioca) frita.",
         "description_en": "Fried cassava (yuca) pieces.",
         "price_cents": 500,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Mandioca_frita_en_restaurante_de_Argentina.jpg/500px-Mandioca_frita_en_restaurante_de_Argentina.jpg",
         "allergens": [],
         "allergens_pending": false
       },
@@ -546,7 +546,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Patatas cortadas y fritas.",
         "description_en": "Freshly cut fried potatoes.",
         "price_cents": 450,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/French_Fries.JPG/500px-French_Fries.JPG",
         "allergens": [],
         "allergens_pending": false
       }
@@ -576,7 +576,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico relleno de atún, especias, ensalada de tomate, lechuga y aceituna. Muy jugoso.",
         "description_en": "Rustic bread filled with tuna, spices, tomato salad, lettuce and olive. Very juicy.",
         "price_cents": 650,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Bocadillo_at%C3%BAn.JPG/500px-Bocadillo_at%C3%BAn.JPG",
         "allergens": [
           "gluten",
           "fish"
@@ -603,7 +603,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico relleno de lomo, queso, especias y ensalada. Muy jugoso.",
         "description_en": "Rustic bread filled with pork loin, cheese, spices and salad. Very juicy.",
         "price_cents": 650,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/3.-BOCADILLO-LOMO-Y-QUESO-min-scaled.jpg/500px-3.-BOCADILLO-LOMO-Y-QUESO-min-scaled.jpg",
         "allergens": [
           "gluten",
           "milk"
@@ -616,7 +616,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico relleno de beicon, queso, especias y ensalada. Muy jugoso.",
         "description_en": "Rustic bread filled with bacon, cheese, spices and salad. Very juicy.",
         "price_cents": 650,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Bocadillo_Espa%C3%B1ol.jpg/500px-Bocadillo_Espa%C3%B1ol.jpg",
         "allergens": [
           "gluten",
           "milk"
@@ -629,7 +629,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico relleno de tortilla de huevo, queso, especias y ensalada. Muy jugoso.",
         "description_en": "Rustic bread filled with egg omelette, cheese, spices and salad. Very juicy.",
         "price_cents": 500,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Bocadillo_de_Tortilla_de_patatas_-_34.jpg/500px-Bocadillo_de_Tortilla_de_patatas_-_34.jpg",
         "allergens": [
           "gluten",
           "eggs",
@@ -643,7 +643,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico relleno de milanesa frita con queso, especias y ensalada. Muy jugoso.",
         "description_en": "Rustic bread filled with fried breaded cutlet, cheese, spices and salad. Very juicy.",
         "price_cents": 700,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/S%C3%A1ndwich_de_milanesa_tucumano.jpg/500px-S%C3%A1ndwich_de_milanesa_tucumano.jpg",
         "allergens": [
           "gluten",
           "eggs",
@@ -657,7 +657,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico relleno de jamón serrano y queso, con ensalada.",
         "description_en": "Rustic bread filled with Serrano ham and cheese, with salad.",
         "price_cents": 480,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Bocadillo_de_Jam%C3%B3n_Serrano_-_travelwayoflife.jpg/500px-Bocadillo_de_Jam%C3%B3n_Serrano_-_travelwayoflife.jpg",
         "allergens": [
           "gluten",
           "milk"
@@ -670,7 +670,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico relleno de jamón York y queso, con ensalada.",
         "description_en": "Rustic bread filled with cooked ham and cheese, with salad.",
         "price_cents": 480,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Caf%C3%A9_con_leche_y_bocata_de_jam%C3%B3n_serrano_con_queso.001_-_Valen%C3%A7a_do_Minho.jpg/500px-Caf%C3%A9_con_leche_y_bocata_de_jam%C3%B3n_serrano_con_queso.001_-_Valen%C3%A7a_do_Minho.jpg",
         "allergens": [
           "gluten",
           "milk"
@@ -704,7 +704,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan de molde relleno de jamón y queso.",
         "description_en": "Sliced bread filled with ham and cheese.",
         "price_cents": 300,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Key_West_Cuban_mix.jpg/500px-Key_West_Cuban_mix.jpg",
         "allergens": [
           "gluten",
           "milk"
@@ -727,7 +727,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan de molde relleno de atún, queso, especias, ensalada y mayonesa. Muy jugoso.",
         "description_en": "Sliced bread filled with tuna, cheese, spices, salad and mayonnaise. Very juicy.",
         "price_cents": 650,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Tuna_salad_sandwich_%281%29.jpg/500px-Tuna_salad_sandwich_%281%29.jpg",
         "allergens": [
           "gluten",
           "fish",
@@ -752,7 +752,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan de molde relleno de beicon, queso, especias, ensalada y salsa. Muy jugoso.",
         "description_en": "Sliced bread filled with bacon, cheese, spices, salad and sauce. Very juicy.",
         "price_cents": 750,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Bacon_Sandwich_Day.jpg/500px-Bacon_Sandwich_Day.jpg",
         "allergens": [],
         "allergens_pending": true
       }
@@ -770,7 +770,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico, base de aceite de oliva y sal.",
         "description_en": "Rustic bread with olive oil and salt.",
         "price_cents": 200,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Rodajas_de_pan_con_aceite_de_oliva_tostadas_al_horno%2C_gastronom%C3%ADa_valenciana.jpg/500px-Rodajas_de_pan_con_aceite_de_oliva_tostadas_al_horno%2C_gastronom%C3%ADa_valenciana.jpg",
         "allergens": [
           "gluten"
         ],
@@ -782,7 +782,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico, base de aceite de oliva, tomate y sal.",
         "description_en": "Rustic bread with olive oil, tomato and salt.",
         "price_cents": 210,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Pa_amb_tom%C3%A0quet_-_001.jpg/500px-Pa_amb_tom%C3%A0quet_-_001.jpg",
         "allergens": [
           "gluten"
         ],
@@ -807,7 +807,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico relleno de jamón York y queso.",
         "description_en": "Rustic bread with cooked ham and cheese.",
         "price_cents": 420,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Ham%26Cheese_Toast.jpg/500px-Ham%26Cheese_Toast.jpg",
         "allergens": [
           "gluten",
           "milk"
@@ -820,7 +820,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico con tomate y queso.",
         "description_en": "Rustic bread with tomato and cheese.",
         "price_cents": 390,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Cheese_on_toast_hi_res.jpg/500px-Cheese_on_toast_hi_res.jpg",
         "allergens": [
           "gluten",
           "milk"
@@ -833,7 +833,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico con aguacate, huevos, tomate y especias. Muy jugosa.",
         "description_en": "Rustic bread with avocado, eggs, tomato and spices. Very juicy.",
         "price_cents": 650,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Skinny-Fried-Egg-and-Avocado-Toast_%2835944260285%29.jpg/500px-Skinny-Fried-Egg-and-Avocado-Toast_%2835944260285%29.jpg",
         "allergens": [
           "gluten",
           "eggs"
@@ -846,7 +846,7 @@ export const CARTA_DON_SIMON: CartaCategory[] = [
         "description_es": "Pan rústico con burrata, tomate y especias. Muy jugosa.",
         "description_en": "Rustic bread with burrata, tomato and spices. Very juicy.",
         "price_cents": 650,
-        "image_url": null,
+        "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Burrata_-_Nanninella.jpg/500px-Burrata_-_Nanninella.jpg",
         "allergens": [
           "gluten",
           "milk"
