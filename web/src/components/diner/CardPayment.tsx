@@ -74,12 +74,12 @@ export default function CardPayment(props: Props) {
         appearance: { theme: "stripe", variables: { colorPrimary: "#b4401a", borderRadius: "12px", fontFamily: "Inter, system-ui, sans-serif" } },
       }}
     >
-      <StripeForm {...props} clientSecret={secret} />
+      <StripeForm {...props} />
     </Elements>
   );
 }
 
-function StripeForm({ t, amount, onPaid, lang, clientSecret }: Props & { clientSecret: string }) {
+function StripeForm({ t, amount, onPaid, lang }: Props) {
   const stripe = useStripe();
   const elements = useElements();
   const [busy, setBusy] = useState(false);
@@ -91,18 +91,25 @@ function StripeForm({ t, amount, onPaid, lang, clientSecret }: Props & { clientS
     if (!stripe || !elements) return;
     setBusy(true);
     setError("");
-    const { error: err } = await stripe.confirmPayment({
-      elements,
-      clientSecret,
-      confirmParams: { return_url: returnUrl },
-      redirect: "if_required",
-    });
-    if (err) {
-      setError(err.message ?? (lang === "es" ? "No se pudo completar el pago" : "Payment failed"));
+    const fail = (msg?: string) => {
+      setError(msg || (lang === "es" ? "No se pudo completar el pago" : "Payment failed"));
       setBusy(false);
-      return;
+    };
+    try {
+      // Elements se creó con el clientSecret del PaymentIntent: NO se pasa clientSecret
+      // aquí. Si se pasa, Stripe.js lo trata como flujo «diferido», exige elements.submit()
+      // y lanza un IntegrationError: el botón se quedaba en «Procesando pago…» para siempre.
+      const { error: err } = await stripe.confirmPayment({
+        elements,
+        confirmParams: { return_url: returnUrl },
+        redirect: "if_required",
+      });
+      if (err) return fail(err.message);
+      onPaid();
+    } catch (e) {
+      // Errores de integración o de red: se muestran en vez de dejar el spinner colgado.
+      fail(e instanceof Error ? e.message : String(e));
     }
-    onPaid();
   }
 
   return (
