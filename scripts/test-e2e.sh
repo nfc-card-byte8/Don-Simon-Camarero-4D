@@ -22,7 +22,7 @@ cd "$WORK"
 if [ ! -f supabase/config.jsonc ] && [ ! -f supabase/config.toml ]; then
   $SUPABASE init --yes >/dev/null
   # Igual que un proyecto nuevo de Supabase: nada se expone sin GRANT explícito.
-  # Sin estudio, correo, almacenamiento ni analíticas (no hacen falta y tardan).
+  # Sin estudio, correo ni analíticas (no hacen falta y tardan).
   node - <<'JS'
 const fs = require("fs");
 const f = fs.existsSync("supabase/config.jsonc") ? "supabase/config.jsonc" : null;
@@ -30,7 +30,7 @@ if (!f) throw new Error("Esta prueba espera supabase/config.jsonc (Supabase CLI 
 let s = fs.readFileSync(f, "utf8");
 s = s.replace(/\/\/ "auto_expose_new_tables": true,/, '"auto_expose_new_tables": false,');
 s = s.replace(/"sql_paths": \["\.\/seed\.sql"\]/, '"sql_paths": []');
-for (const sec of ["studio", "local_smtp", "storage", "analytics"]) {
+for (const sec of ["studio", "local_smtp", "analytics"]) {
   s = s.replace(new RegExp(`(\\n  "${sec}": \\{\\n\\s+"enabled": )true`), "$1false");
 }
 fs.writeFileSync(f, s);
@@ -44,6 +44,8 @@ eval "$($SUPABASE status -o env 2>/dev/null | grep -E '^(API_URL|DB_URL|PUBLISHA
 
 echo "→ instalar-supabase.sql"
 psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/supabase/instalar-supabase.sql"
+[ "$(psql "$DB_URL" -Atc "select count(*) from cron.job where jobname = 'expire-card-orders'")" = 1 ] \
+  || { echo "FALTA la tarea pg_cron expire-card-orders"; exit 1; }
 TABLE_TOKEN="$(psql "$DB_URL" -Atc "select token from public.tables where number = 3")"
 
 echo "→ next build"

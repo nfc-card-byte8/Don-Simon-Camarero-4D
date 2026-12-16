@@ -229,3 +229,17 @@ test("dueño: anula cobrado, carta, mesas, ajustes, informes", async () => {
   const t2 = await S.cashier.client.from("tables").insert({ number: 98 }).select();
   assert.ok(t2.error, "camarero creó una mesa");
 });
+
+test("carta: fotos en Supabase Storage (bucket público menu)", async () => {
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  const path = `products/e2e-${Date.now()}.png`;
+  const up = await S.owner.client.storage.from("menu").upload(path, png, { contentType: "image/png", upsert: false });
+  assert.equal(up.error, null, `el dueño no puede subir fotos: ${up.error?.message}`);
+  const url = S.owner.client.storage.from("menu").getPublicUrl(path).data.publicUrl;
+  const res = await fetch(url);
+  assert.equal(res.status, 200, "la foto no se ve sin login");
+  const bad = await S.cashier.client.storage.from("menu").upload(`products/x-${Date.now()}.png`, png, { contentType: "image/png" });
+  assert.ok(bad.error, "un camarero pudo subir fotos");
+  const anonUp = await anon.storage.from("menu").upload(`products/y-${Date.now()}.png`, png, { contentType: "image/png" });
+  assert.ok(anonUp.error, "un comensal pudo subir fotos");
+});
