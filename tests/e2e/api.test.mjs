@@ -132,20 +132,30 @@ test("personal: alta de dueño y camareros (/api/staff) y acceso con PIN", async
 
 test("realtime: la caja se entera de un pedido nuevo del móvil", async () => {
   const c = S.cashier.client;
+  const t10 = ok(await S.cashier.client.from("tables").select("token").eq("number", 10).single(), "mesa 10");
+  const created = new Set();
+  let stop = false;
+  // En una pila recién arrancada la suscripción tarda en activarse tras SUBSCRIBED:
+  // se reintenta un pedido nuevo cada 4 s (mesa 10, máx. 5) hasta que llegue el evento.
   const got = new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("no llegó el evento realtime")), 15000);
+    const timer = setTimeout(() => reject(new Error("no llegó el evento realtime en 30 s")), 30000);
     const ch = c.channel("t-orders").on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, (p) => {
-      clearTimeout(timer); c.removeChannel(ch); resolve(p.new);
+      if (!created.has(p.new.id)) return;
+      clearTimeout(timer); stop = true; c.removeChannel(ch); resolve(p.new);
     }).subscribe(async (status) => {
-      if (status === "SUBSCRIBED") {
-        await new Promise((r) => setTimeout(r, 2500)); // la suscripción tarda un poco en activarse tras SUBSCRIBED
-        const r = await anon.rpc("create_order", { p_table_token: TABLE, p_payment_method: "cash", p_items: [item(0)], p_customer_note: null, p_customer_name: "Realtime" });
-        if (r.error) reject(r.error); else S.rt = r.data[0].order_id;
+      if (status !== "SUBSCRIBED") return;
+      for (let i = 0; i < 5 && !stop; i++) {
+        await new Promise((r) => setTimeout(r, i === 0 ? 1000 : 4000));
+        if (stop) break;
+        const r = await anon.rpc("create_order", { p_table_token: t10.token, p_payment_method: "cash", p_items: [item(0)], p_customer_note: null, p_customer_name: "Realtime" });
+        if (r.error) return reject(r.error);
+        created.add(r.data[0].order_id);
       }
     });
   });
   const row = await got;
-  assert.equal(row.id, S.rt);
+  S.rt = row.id;
+  assert.ok(created.has(row.id));
 });
 
 test("caja (camarero): ve pedidos, cobra efectivo sin nombre, cambia estado, reimprime", async () => {
