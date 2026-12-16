@@ -331,7 +331,6 @@ export const demoApi: Api = {
     if (!t) return fail("INVALID_TABLE");
     if (!items.length || items.length > 40) return fail("INVALID_ITEMS");
     const name = cleanName(customerName);
-    if (method === "card" && !name) return fail("CUSTOMER_NAME_REQUIRED");
     const recent = db.orders.filter((o) => o.table_id === t.id && o.status === "pending" && Date.now() - +new Date(o.created_at) < 30 * 60000);
     if (recent.length >= 5) return fail("TOO_MANY_PENDING_ORDERS");
     const lines = [];
@@ -444,7 +443,6 @@ export const demoApi: Api = {
     if (!o) return fail("ORDER_NOT_FOUND");
     if (o.status !== "pending") return;
     const name = cleanName(customerName) || o.customer_name || "";
-    if (!name && (o.channel ?? "table") === "table") return fail("CUSTOMER_NAME_REQUIRED");
     o.customer_name = name || null;
     confirmOrder(db, o, "cash");
     save();

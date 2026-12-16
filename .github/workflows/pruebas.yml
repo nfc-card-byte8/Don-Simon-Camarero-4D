@@ -1,0 +1,45 @@
+# Pruebas en cada PR y en cada cambio de main. Si algo de aquí falla, no fusionar.
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  web:
+    name: App web (tipos, lint, build)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npx next build   # sin variables = modo demo; genera los tipos PageProps/LayoutProps
+      - run: npx tsc --noEmit
+      - run: npx eslint
+
+  base-de-datos:
+    name: Base de datos (Postgres + migraciones)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: instalar-supabase.sql al día con las migraciones
+        run: bash scripts/build-instalar-supabase.sh && git diff --exit-code supabase/instalar-supabase.sql
+      - run: sudo apt-get update -q && sudo apt-get install -yq postgresql
+      - run: bash scripts/test-db.sh
+
+  punta-a-punta:
+    name: Punta a punta (Supabase real en local + app)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - uses: supabase/setup-cli@v1
+        with: { version: 3.6.0 }   # versión probada; subirla a mano
+      - run: sudo apt-get update -q && sudo apt-get install -yq postgresql-client
+      - run: npm ci
+        working-directory: web
+      - run: SUPABASE=supabase bash scripts/test-e2e.sh
