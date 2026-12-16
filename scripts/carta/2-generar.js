@@ -5,6 +5,8 @@ const [,,dataFile,srcRepo,dst]=process.argv;
 const d=JSON.parse(fs.readFileSync(dataFile,'utf8'));const m=d.menu,EN=d.en;
 const AL={gluten:'gluten',crustaceos:'crustaceans',huevos:'eggs',pescado:'fish',cacahuetes:'peanuts',soja:'soy',lacteos:'milk',frutos_cascara:'nuts',apio:'celery',mostaza:'mustard',sesamo:'sesame',sulfitos:'sulphites',altramuces:'lupin',moluscos:'molluscs'};
 const FOOD={"Salteña Mixta":"saltenas","Salteña de Pollo":"saltenas","Empanada de Pollo":"emp-pollo","Empanada de Ternera":"emp-ternera","Pan de Queso (chipa, cuñapé, pan de bono)":"cunape","Humita":"humita","Carimañola de Queso":"carimanola","Combo 1":"combo1","Combo 2":"combo2","Menú 6 Piezas":"pollo6","Menú Alitas BBQ 10 Piezas":"bbq10","Pollo Asado":"pollo-asado","Pollo Asado con Plátano":"pollo-asado2","Milanesa de Ternera":"milanesa","Milanesa de Pollo":"milanesa","Salchipapa":"salchipapa","Arepa Reina Pepiada":"arepas","Arroz Frito":"arroz-frito","Bocadillo de Aguacate":"boc-aguacate","Bocadillo de Pollo":"boc-pollo","Sándwich Cubano":"sandwich","Tostada de Jamón Serrano y Queso":"tostada"};
+// Fotos libres de Wikimedia Commons para platos sin foto propia (créditos en docs/creditos-fotos.md).
+const WM=Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname,'../../web/src/lib/fotos-wikimedia.json'),'utf8')).map(x=>[x.product,x.image_url]));
 const en=(s)=>s?(EN[s]??null):null;
 const join=(a)=>{const x=a.filter(Boolean);return x.length?x.join(' · '):null};
 const used=new Set();const cats=[];
@@ -12,6 +14,7 @@ for(const c of m.categories){
   const prods=c.items.map(i=>{
     const ph=i.photo||FOOD[i.name]||null;let image=null;
     if(ph){const src=m.photos[ph].src;used.add(src);image='/carta/'+path.basename(src);}
+    else if(WM[i.name]) image=WM[i.name];
     const a=d.al.items[i.name];
     return {name_es:i.name,name_en:en(i.name),description_es:i.note||null,description_en:en(i.note),
       price_cents:i.price==null?null:Math.round(i.price*100),image_url:image,

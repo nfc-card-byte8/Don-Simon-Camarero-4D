@@ -2382,18 +2382,18 @@ begin
   values (c, 'Empanada de Ternera', 'Beef Empanada', 'Empanada frita rellena de ternera, huevo, cebolleta y especias.', 'Fried empanada filled with beef, egg, spring onion and spices.', 310, '/carta/emp-ternera.webp', true, 4) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'eggs');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Empanada Colombiana', 'Colombian Empanada', 'Empanada de maíz rellena de ternera, patata y especias.', 'Corn-flour empanada filled with beef, potato and spices.', 280, null, true, 5);
+  values (c, 'Empanada Colombiana', 'Colombian Empanada', 'Empanada de maíz rellena de ternera, patata y especias.', 'Corn-flour empanada filled with beef, potato and spices.', 280, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Empanada_colombiana.jpg/500px-Empanada_colombiana.jpg', true, 5);
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Empanada de Queso Frita', 'Fried Cheese Empanada', 'Empanada de 4 quesos, frita.', 'Four-cheese empanada, fried.', 290, null, true, 6) returning id into p;
+  values (c, 'Empanada de Queso Frita', 'Fried Cheese Empanada', 'Empanada de 4 quesos, frita.', 'Four-cheese empanada, fried.', 290, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Empanada_de_queso_El_Bosque_Yokohama_02.jpg/500px-Empanada_de_queso_El_Bosque_Yokohama_02.jpg', true, 6) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk'), (p, 'eggs');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Empanada de Queso al Horno', 'Baked Cheese Empanada', 'Empanada de 4 quesos, horneada.', 'Four-cheese empanada, oven-baked.', 290, null, true, 7) returning id into p;
+  values (c, 'Empanada de Queso al Horno', 'Baked Cheese Empanada', 'Empanada de 4 quesos, horneada.', 'Four-cheese empanada, oven-baked.', 290, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Empanada_de_queso_El_Bosque_Yokohama_01.jpg/500px-Empanada_de_queso_El_Bosque_Yokohama_01.jpg', true, 7) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk'), (p, 'eggs');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Empanada de Jamón York y Queso', 'Ham & Cheese Empanada', 'Empanada de jamón York y queso.', 'Ham and cheese empanada.', 280, null, true, 8) returning id into p;
+  values (c, 'Empanada de Jamón York y Queso', 'Ham & Cheese Empanada', 'Empanada de jamón York y queso.', 'Ham and cheese empanada.', 280, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Empanadas_argentinas_fritas_de_jam%C3%B3n_y_queso_%28Argentina%29.jpg/500px-Empanadas_argentinas_fritas_de_jam%C3%B3n_y_queso_%28Argentina%29.jpg', true, 8) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Empanada Caprese', 'Caprese Empanada', 'Empanada de queso, tomate cherry y albahaca.', 'Cheese, cherry tomato and basil empanada.', 280, null, true, 9) returning id into p;
+  values (c, 'Empanada Caprese', 'Caprese Empanada', 'Empanada de queso, tomate cherry y albahaca.', 'Cheese, cherry tomato and basil empanada.', 280, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Empanadas_de_carne_%28al_horno%29.jpg/500px-Empanadas_de_carne_%28al_horno%29.jpg', true, 9) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
   values (c, 'Pan de Queso (chipa, cuñapé, pan de bono)', 'Cheese Bread (chipa, cuñapé, pan de bono)', 'Pan elaborado con harina de mandioca y queso, asado al horno.', 'Bread made with cassava flour and cheese, oven-baked.', 190, '/carta/cunape.webp', true, 10) returning id into p;
@@ -2409,9 +2409,9 @@ begin
   values (c, 'Carimañola de Queso', 'Cheese Carimañola', 'Bollito de yuca (mandioca) relleno de queso mozzarella.', 'Cassava (yuca) dough ball filled with mozzarella cheese.', 350, '/carta/carimanola.webp', true, 2) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Carimañola de Ternera', 'Beef Carimañola', 'Yuca (mandioca) rellena de ternera y uvas pasas.', 'Cassava (yuca) filled with beef and raisins.', 580, null, true, 3);
+  values (c, 'Carimañola de Ternera', 'Beef Carimañola', 'Yuca (mandioca) rellena de ternera y uvas pasas.', 'Cassava (yuca) filled with beef and raisins.', 580, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Carima%C3%B1olas_por_dentro.jpg/500px-Carima%C3%B1olas_por_dentro.jpg', true, 3);
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Papas Rellenas', 'Stuffed Potatoes (papas rellenas)', 'Patata rellena de ternera, aceituna, uvas pasas y huevo.', 'Potato stuffed with beef, olive, raisins and egg.', 580, null, true, 4) returning id into p;
+  values (c, 'Papas Rellenas', 'Stuffed Potatoes (papas rellenas)', 'Patata rellena de ternera, aceituna, uvas pasas y huevo.', 'Potato stuffed with beef, olive, raisins and egg.', 580, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Papa_rellena_de_Puerto_Rico.jpg/500px-Papa_rellena_de_Puerto_Rico.jpg', true, 4) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'eggs');
 
   -- Combos
@@ -2424,25 +2424,25 @@ begin
   values (c, 'Combo 2', 'Combo 2', 'Pollo 2 piezas, patatas fritas, arroz frito tres delicias (guisante, zanahoria y huevo), plátano frito y bebida a elegir.', '2 pieces of chicken, fries, "three delights" fried rice (peas, carrot and egg), fried plantain and a drink of your choice.', 1490, '/carta/combo2.webp', true, 2) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'eggs'), (p, 'soy');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Combo 3', 'Combo 3', 'Pollo 2 piezas, yuca frita, arroz frito tres delicias (guisante, zanahoria y huevo), plátano frito y bebida a elegir.', '2 pieces of chicken, fried cassava, "three delights" fried rice (peas, carrot and egg), fried plantain and a drink of your choice.', 1590, null, true, 3) returning id into p;
+  values (c, 'Combo 3', 'Combo 3', 'Pollo 2 piezas, yuca frita, arroz frito tres delicias (guisante, zanahoria y huevo), plátano frito y bebida a elegir.', '2 pieces of chicken, fried cassava, "three delights" fried rice (peas, carrot and egg), fried plantain and a drink of your choice.', 1590, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Pollo_cinco_sabores_-_Cajamarca.JPG/500px-Pollo_cinco_sabores_-_Cajamarca.JPG', true, 3) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'eggs'), (p, 'soy');
 
   -- Menú de Pollo Frito
   insert into public.categories (name_es, name_en, description_es, description_en, sort_order)
   values ('Menú de Pollo Frito', 'Fried Chicken Menus', null, null, 4) returning id into c;
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Menú 2 Piezas', '2-Piece Chicken Menu', 'Pollo 2 piezas, patatas fritas y bebida a elegir.', '2 pieces of chicken, fries and a drink of your choice.', 990, null, true, 1) returning id into p;
+  values (c, 'Menú 2 Piezas', '2-Piece Chicken Menu', 'Pollo 2 piezas, patatas fritas y bebida a elegir.', '2 pieces of chicken, fries and a drink of your choice.', 990, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Fried_chicken333.jpg/500px-Fried_chicken333.jpg', true, 1) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Menú Alitas Broaster 5 Piezas', 'Broaster Wings Menu, 5 Pieces', '5 alitas broaster, patatas fritas y bebida a elegir.', '5 broaster wings, fries and a drink of your choice.', 800, null, true, 2) returning id into p;
+  values (c, 'Menú Alitas Broaster 5 Piezas', 'Broaster Wings Menu, 5 Pieces', '5 alitas broaster, patatas fritas y bebida a elegir.', '5 broaster wings, fries and a drink of your choice.', 800, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fried_Chicken_Wings_%2854282490120%29.jpg/500px-Fried_Chicken_Wings_%2854282490120%29.jpg', true, 2) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Menú Alitas BBQ 5 Piezas', 'BBQ Wings Menu, 5 Pieces', '5 alitas a la barbacoa, patatas fritas y bebida a elegir.', '5 BBQ wings, fries and a drink of your choice.', 800, null, true, 3);
+  values (c, 'Menú Alitas BBQ 5 Piezas', 'BBQ Wings Menu, 5 Pieces', '5 alitas a la barbacoa, patatas fritas y bebida a elegir.', '5 BBQ wings, fries and a drink of your choice.', 800, 'https://upload.wikimedia.org/wikipedia/commons/1/18/Wings-fries-basket.jpg', true, 3);
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Menú 3 Piezas', '3-Piece Chicken Menu', 'Pollo 3 piezas, patatas fritas y bebida a elegir.', '3 pieces of chicken, fries and a drink of your choice.', 1290, null, true, 4) returning id into p;
+  values (c, 'Menú 3 Piezas', '3-Piece Chicken Menu', 'Pollo 3 piezas, patatas fritas y bebida a elegir.', '3 pieces of chicken, fries and a drink of your choice.', 1290, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Korean_fried_chicken_240206.jpg/500px-Korean_fried_chicken_240206.jpg', true, 4) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Menú Alitas Broaster 10 Piezas', 'Broaster Wings Menu, 10 Pieces', '10 alitas broaster, patatas fritas y bebida a elegir.', '10 broaster wings, fries and a drink of your choice.', 1350, null, true, 5) returning id into p;
+  values (c, 'Menú Alitas Broaster 10 Piezas', 'Broaster Wings Menu, 10 Pieces', '10 alitas broaster, patatas fritas y bebida a elegir.', '10 broaster wings, fries and a drink of your choice.', 1350, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/French_fries_and_fried_chicken_wings%2C_Everything_with_Fries%2C_Holland_Village%2C_Singapore_-_20121021.jpg/500px-French_fries_and_fried_chicken_wings%2C_Everything_with_Fries%2C_Holland_Village%2C_Singapore_-_20121021.jpg', true, 5) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
   values (c, 'Menú Alitas BBQ 10 Piezas', 'BBQ Wings Menu, 10 Pieces', '10 alitas a la barbacoa, patatas fritas y bebida a elegir.', '10 BBQ wings, fries and a drink of your choice.', 1350, '/carta/bbq10.webp', true, 6);
@@ -2480,32 +2480,32 @@ begin
   insert into public.categories (name_es, name_en, description_es, description_en, sort_order)
   values ('Arepas', 'Arepas (corn patties)', 'Hechas con maíz', 'Made with corn', 8) returning id into c;
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Arepa Vegetariana', 'Vegetarian Arepa', 'De maíz, rellena de lechuga, tomate, aguacate, huevo duro y especias.', 'Corn arepa filled with lettuce, tomato, avocado, hard-boiled egg and spices.', 700, null, true, 1) returning id into p;
+  values (c, 'Arepa Vegetariana', 'Vegetarian Arepa', 'De maíz, rellena de lechuga, tomate, aguacate, huevo duro y especias.', 'Corn arepa filled with lettuce, tomato, avocado, hard-boiled egg and spices.', 700, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Colombian_Food%2C_Arepas.jpg/500px-Colombian_Food%2C_Arepas.jpg', true, 1) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'eggs');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
   values (c, 'Arepa Reina Pepiada', 'Reina Pepiada Arepa', 'De maíz, rellena de pollo, aguacate, queso y especias.', 'Corn arepa filled with chicken, avocado, cheese and spices.', 700, '/carta/arepas.webp', true, 2) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'milk'), (p, 'eggs');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Arepa de Ternera y Queso', 'Beef & Cheese Arepa', 'De maíz, rellena de ternera, queso y salsa rosa.', 'Corn arepa filled with beef, cheese and pink sauce.', 700, null, true, 3) returning id into p;
+  values (c, 'Arepa de Ternera y Queso', 'Beef & Cheese Arepa', 'De maíz, rellena de ternera, queso y salsa rosa.', 'Corn arepa filled with beef, cheese and pink sauce.', 700, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Arepa_de_carne_mechada.jpg/500px-Arepa_de_carne_mechada.jpg', true, 3) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'milk'), (p, 'eggs');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Arepa de Queso', 'Cheese Arepa', 'De maíz, rellena de queso.', 'Corn arepa filled with cheese.', 450, null, true, 4) returning id into p;
+  values (c, 'Arepa de Queso', 'Cheese Arepa', 'De maíz, rellena de queso.', 'Corn arepa filled with cheese.', 450, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Arepa_de_queso_by_jslander.png/500px-Arepa_de_queso_by_jslander.png', true, 4) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'milk');
 
   -- Extras
   insert into public.categories (name_es, name_en, description_es, description_en, sort_order)
   values ('Extras', 'Sides', null, null, 9) returning id into c;
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Plátano Verde', 'Green Plantain', 'Patacón.', 'Fried green plantain (patacón).', 500, null, true, 1);
+  values (c, 'Plátano Verde', 'Green Plantain', 'Patacón.', 'Fried green plantain (patacón).', 500, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Patacones_con_queso_-_Barranquilla.jpg/500px-Patacones_con_queso_-_Barranquilla.jpg', true, 1);
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
   values (c, 'Arroz Frito', 'Fried Rice', 'Arroz frito tres delicias (guisante, zanahoria y huevo).', '"Three delights" fried rice (peas, carrot and egg).', 500, '/carta/arroz-frito.webp', true, 2) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'eggs'), (p, 'soy'), (p, 'gluten');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Plátano Dulce Frito', 'Fried Sweet Plantain', 'Rodajas de plátano maduro fritas, doradas y tiernas, con dulzor natural.', 'Fried ripe plantain slices, golden and tender, naturally sweet.', 500, null, true, 3);
+  values (c, 'Plátano Dulce Frito', 'Fried Sweet Plantain', 'Rodajas de plátano maduro fritas, doradas y tiernas, con dulzor natural.', 'Fried ripe plantain slices, golden and tender, naturally sweet.', 500, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Fried_ripe_plantain.jpg/500px-Fried_ripe_plantain.jpg', true, 3);
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Yuca Frita', 'Fried Cassava (Yuca)', 'Trozos de yuca (mandioca) frita.', 'Fried cassava (yuca) pieces.', 500, null, true, 4);
+  values (c, 'Yuca Frita', 'Fried Cassava (Yuca)', 'Trozos de yuca (mandioca) frita.', 'Fried cassava (yuca) pieces.', 500, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Mandioca_frita_en_restaurante_de_Argentina.jpg/500px-Mandioca_frita_en_restaurante_de_Argentina.jpg', true, 4);
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Patatas Fritas', 'French Fries', 'Patatas cortadas y fritas.', 'Freshly cut fried potatoes.', 450, null, true, 5);
+  values (c, 'Patatas Fritas', 'French Fries', 'Patatas cortadas y fritas.', 'Freshly cut fried potatoes.', 450, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/French_Fries.JPG/500px-French_Fries.JPG', true, 5);
 
   -- Bocadillos
   insert into public.categories (name_es, name_en, description_es, description_en, sort_order)
@@ -2514,28 +2514,28 @@ begin
   values (c, 'Bocadillo de Aguacate', 'Avocado Baguette', 'Pan rústico, base de lechuga, tomate y aguacate.', 'Rustic bread with a lettuce base, tomato and avocado.', 650, '/carta/boc-aguacate.webp', true, 1) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Bocadillo de Atún', 'Tuna Baguette', 'Pan rústico relleno de atún, especias, ensalada de tomate, lechuga y aceituna. Muy jugoso.', 'Rustic bread filled with tuna, spices, tomato salad, lettuce and olive. Very juicy.', 650, null, true, 2) returning id into p;
+  values (c, 'Bocadillo de Atún', 'Tuna Baguette', 'Pan rústico relleno de atún, especias, ensalada de tomate, lechuga y aceituna. Muy jugoso.', 'Rustic bread filled with tuna, spices, tomato salad, lettuce and olive. Very juicy.', 650, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Bocadillo_at%C3%BAn.JPG/500px-Bocadillo_at%C3%BAn.JPG', true, 2) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'fish');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
   values (c, 'Bocadillo de Pollo', 'Chicken Baguette', 'Pan rústico relleno de pollo, queso, especias, ensalada y mayonesa. Muy jugoso.', 'Rustic bread filled with chicken, cheese, spices, salad and mayonnaise. Very juicy.', 650, '/carta/boc-pollo.webp', true, 3) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk'), (p, 'eggs');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Bocadillo de Lomo', 'Pork Loin Baguette', 'Pan rústico relleno de lomo, queso, especias y ensalada. Muy jugoso.', 'Rustic bread filled with pork loin, cheese, spices and salad. Very juicy.', 650, null, true, 4) returning id into p;
+  values (c, 'Bocadillo de Lomo', 'Pork Loin Baguette', 'Pan rústico relleno de lomo, queso, especias y ensalada. Muy jugoso.', 'Rustic bread filled with pork loin, cheese, spices and salad. Very juicy.', 650, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/3.-BOCADILLO-LOMO-Y-QUESO-min-scaled.jpg/500px-3.-BOCADILLO-LOMO-Y-QUESO-min-scaled.jpg', true, 4) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Bocadillo de Beicon', 'Bacon Baguette', 'Pan rústico relleno de beicon, queso, especias y ensalada. Muy jugoso.', 'Rustic bread filled with bacon, cheese, spices and salad. Very juicy.', 650, null, true, 5) returning id into p;
+  values (c, 'Bocadillo de Beicon', 'Bacon Baguette', 'Pan rústico relleno de beicon, queso, especias y ensalada. Muy jugoso.', 'Rustic bread filled with bacon, cheese, spices and salad. Very juicy.', 650, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Bocadillo_Espa%C3%B1ol.jpg/500px-Bocadillo_Espa%C3%B1ol.jpg', true, 5) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Bocadillo de Tortilla', 'Omelette Baguette', 'Pan rústico relleno de tortilla de huevo, queso, especias y ensalada. Muy jugoso.', 'Rustic bread filled with egg omelette, cheese, spices and salad. Very juicy.', 500, null, true, 6) returning id into p;
+  values (c, 'Bocadillo de Tortilla', 'Omelette Baguette', 'Pan rústico relleno de tortilla de huevo, queso, especias y ensalada. Muy jugoso.', 'Rustic bread filled with egg omelette, cheese, spices and salad. Very juicy.', 500, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Bocadillo_de_Tortilla_de_patatas_-_34.jpg/500px-Bocadillo_de_Tortilla_de_patatas_-_34.jpg', true, 6) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'eggs'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Bocadillo de Milanesa (Ternera o Pollo)', 'Milanesa Baguette (Beef or Chicken)', 'Pan rústico relleno de milanesa frita con queso, especias y ensalada. Muy jugoso.', 'Rustic bread filled with fried breaded cutlet, cheese, spices and salad. Very juicy.', 700, null, true, 7) returning id into p;
+  values (c, 'Bocadillo de Milanesa (Ternera o Pollo)', 'Milanesa Baguette (Beef or Chicken)', 'Pan rústico relleno de milanesa frita con queso, especias y ensalada. Muy jugoso.', 'Rustic bread filled with fried breaded cutlet, cheese, spices and salad. Very juicy.', 700, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/S%C3%A1ndwich_de_milanesa_tucumano.jpg/500px-S%C3%A1ndwich_de_milanesa_tucumano.jpg', true, 7) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'eggs'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Bocadillo de Jamón Serrano y Queso', 'Serrano Ham & Cheese Baguette', 'Pan rústico relleno de jamón serrano y queso, con ensalada.', 'Rustic bread filled with Serrano ham and cheese, with salad.', 480, null, true, 8) returning id into p;
+  values (c, 'Bocadillo de Jamón Serrano y Queso', 'Serrano Ham & Cheese Baguette', 'Pan rústico relleno de jamón serrano y queso, con ensalada.', 'Rustic bread filled with Serrano ham and cheese, with salad.', 480, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Bocadillo_de_Jam%C3%B3n_Serrano_-_travelwayoflife.jpg/500px-Bocadillo_de_Jam%C3%B3n_Serrano_-_travelwayoflife.jpg', true, 8) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Bocadillo de Jamón York y Queso', 'Ham & Cheese Baguette', 'Pan rústico relleno de jamón York y queso, con ensalada.', 'Rustic bread filled with cooked ham and cheese, with salad.', 480, null, true, 9) returning id into p;
+  values (c, 'Bocadillo de Jamón York y Queso', 'Ham & Cheese Baguette', 'Pan rústico relleno de jamón York y queso, con ensalada.', 'Rustic bread filled with cooked ham and cheese, with salad.', 480, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Caf%C3%A9_con_leche_y_bocata_de_jam%C3%B3n_serrano_con_queso.001_-_Valen%C3%A7a_do_Minho.jpg/500px-Caf%C3%A9_con_leche_y_bocata_de_jam%C3%B3n_serrano_con_queso.001_-_Valen%C3%A7a_do_Minho.jpg', true, 9) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
   values (c, 'Bocadillo de Queso', 'Cheese Baguette', 'Pan rústico relleno de queso cheddar.', 'Rustic bread filled with cheddar cheese.', 420, null, true, 10) returning id into p;
@@ -2545,41 +2545,41 @@ begin
   insert into public.categories (name_es, name_en, description_es, description_en, sort_order)
   values ('Sándwiches', 'Sandwiches', 'Pan de molde', 'Sliced bread', 11) returning id into c;
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Sándwich Simple', 'Simple Sandwich', 'Pan de molde relleno de jamón y queso.', 'Sliced bread filled with ham and cheese.', 300, null, true, 1) returning id into p;
+  values (c, 'Sándwich Simple', 'Simple Sandwich', 'Pan de molde relleno de jamón y queso.', 'Sliced bread filled with ham and cheese.', 300, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Key_West_Cuban_mix.jpg/500px-Key_West_Cuban_mix.jpg', true, 1) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
   values (c, 'Sándwich Triple Vegetal', 'Triple Veggie Sandwich', 'Pan de molde relleno de tomate, huevo cocido, aguacate, especias y salsa. Muy jugoso.', 'Sliced bread filled with tomato, boiled egg, avocado, spices and sauce. Very juicy.', 550, null, true, 2);
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Sándwich de Atún', 'Tuna Sandwich', 'Pan de molde relleno de atún, queso, especias, ensalada y mayonesa. Muy jugoso.', 'Sliced bread filled with tuna, cheese, spices, salad and mayonnaise. Very juicy.', 650, null, true, 3) returning id into p;
+  values (c, 'Sándwich de Atún', 'Tuna Sandwich', 'Pan de molde relleno de atún, queso, especias, ensalada y mayonesa. Muy jugoso.', 'Sliced bread filled with tuna, cheese, spices, salad and mayonnaise. Very juicy.', 650, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Tuna_salad_sandwich_%281%29.jpg/500px-Tuna_salad_sandwich_%281%29.jpg', true, 3) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'fish'), (p, 'milk'), (p, 'eggs');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
   values (c, 'Sándwich Cubano', 'Cuban Sandwich', 'Pan de molde relleno de lomo, queso, salsa, especias y ensalada. Muy jugoso.', 'Sliced bread filled with pork loin, cheese, sauce, spices and salad. Very juicy.', 750, '/carta/sandwich.webp', true, 4);
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Sándwich de Bacon', 'Bacon Sandwich', 'Pan de molde relleno de beicon, queso, especias, ensalada y salsa. Muy jugoso.', 'Sliced bread filled with bacon, cheese, spices, salad and sauce. Very juicy.', 750, null, true, 5);
+  values (c, 'Sándwich de Bacon', 'Bacon Sandwich', 'Pan de molde relleno de beicon, queso, especias, ensalada y salsa. Muy jugoso.', 'Sliced bread filled with bacon, cheese, spices, salad and sauce. Very juicy.', 750, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Bacon_Sandwich_Day.jpg/500px-Bacon_Sandwich_Day.jpg', true, 5);
 
   -- Tostadas
   insert into public.categories (name_es, name_en, description_es, description_en, sort_order)
   values ('Tostadas', 'Toasts (tostadas)', 'Pan rústico · Extras: queso 2,00 € · huevo 2,50 € · beicon 2,50 € · patatas 3,50 €', 'Rustic bread · Extras: cheese €2.00 · egg €2.50 · bacon €2.50 · fries €3.50', 12) returning id into c;
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Tostada Simple', 'Plain Toast', 'Pan rústico, base de aceite de oliva y sal.', 'Rustic bread with olive oil and salt.', 200, null, true, 1) returning id into p;
+  values (c, 'Tostada Simple', 'Plain Toast', 'Pan rústico, base de aceite de oliva y sal.', 'Rustic bread with olive oil and salt.', 200, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Rodajas_de_pan_con_aceite_de_oliva_tostadas_al_horno%2C_gastronom%C3%ADa_valenciana.jpg/500px-Rodajas_de_pan_con_aceite_de_oliva_tostadas_al_horno%2C_gastronom%C3%ADa_valenciana.jpg', true, 1) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Tostada con Tomate', 'Tomato Toast', 'Pan rústico, base de aceite de oliva, tomate y sal.', 'Rustic bread with olive oil, tomato and salt.', 210, null, true, 2) returning id into p;
+  values (c, 'Tostada con Tomate', 'Tomato Toast', 'Pan rústico, base de aceite de oliva, tomate y sal.', 'Rustic bread with olive oil, tomato and salt.', 210, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Pa_amb_tom%C3%A0quet_-_001.jpg/500px-Pa_amb_tom%C3%A0quet_-_001.jpg', true, 2) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
   values (c, 'Tostada de Jamón Serrano y Queso', 'Serrano Ham & Cheese Toast', 'Pan rústico con tomate, jamón serrano y queso.', 'Rustic bread with tomato, Serrano ham and cheese.', 450, '/carta/tostada.webp', true, 3) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Tostada de Jamón York y Queso', 'Ham & Cheese Toast', 'Pan rústico relleno de jamón York y queso.', 'Rustic bread with cooked ham and cheese.', 420, null, true, 4) returning id into p;
+  values (c, 'Tostada de Jamón York y Queso', 'Ham & Cheese Toast', 'Pan rústico relleno de jamón York y queso.', 'Rustic bread with cooked ham and cheese.', 420, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Ham%26Cheese_Toast.jpg/500px-Ham%26Cheese_Toast.jpg', true, 4) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Tostada de Queso', 'Cheese Toast', 'Pan rústico con tomate y queso.', 'Rustic bread with tomato and cheese.', 390, null, true, 5) returning id into p;
+  values (c, 'Tostada de Queso', 'Cheese Toast', 'Pan rústico con tomate y queso.', 'Rustic bread with tomato and cheese.', 390, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Cheese_on_toast_hi_res.jpg/500px-Cheese_on_toast_hi_res.jpg', true, 5) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Tostada de Aguacate', 'Avocado Toast', 'Pan rústico con aguacate, huevos, tomate y especias. Muy jugosa.', 'Rustic bread with avocado, eggs, tomato and spices. Very juicy.', 650, null, true, 6) returning id into p;
+  values (c, 'Tostada de Aguacate', 'Avocado Toast', 'Pan rústico con aguacate, huevos, tomate y especias. Muy jugosa.', 'Rustic bread with avocado, eggs, tomato and spices. Very juicy.', 650, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Skinny-Fried-Egg-and-Avocado-Toast_%2835944260285%29.jpg/500px-Skinny-Fried-Egg-and-Avocado-Toast_%2835944260285%29.jpg', true, 6) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'eggs');
   insert into public.products (category_id, name_es, name_en, description_es, description_en, price_cents, image_url, active, sort_order)
-  values (c, 'Tostada de Burrata', 'Burrata Toast', 'Pan rústico con burrata, tomate y especias. Muy jugosa.', 'Rustic bread with burrata, tomato and spices. Very juicy.', 650, null, true, 7) returning id into p;
+  values (c, 'Tostada de Burrata', 'Burrata Toast', 'Pan rústico con burrata, tomate y especias. Muy jugosa.', 'Rustic bread with burrata, tomato and spices. Very juicy.', 650, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Burrata_-_Nanninella.jpg/500px-Burrata_-_Nanninella.jpg', true, 7) returning id into p;
   insert into public.product_allergens (product_id, allergen_code) values (p, 'gluten'), (p, 'milk');
 
   -- Naturales y zumos
